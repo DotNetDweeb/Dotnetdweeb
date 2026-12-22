@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+.gitattributes
+.assetsignore
+.wrangler
+.vscode
+.env*
+node_modules
+tools
+README.md
+wrangler.jsonc
+package.json
+package-lock.json
+*.zip
