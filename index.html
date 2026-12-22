@@ -40,7 +40,6 @@
 
 <header id="bar">
   <button id="tour" type="button">Portfolio</button>
-  <button id="explore" type="button">Explore the room</button>
   <button id="up" type="button"><span class="lg">Look </span>up</button>
   <button id="down" type="button"><span class="lg">Look </span>down</button>
   <button id="index" type="button" aria-haspopup="dialog">Everything here</button>
@@ -59,7 +58,7 @@
     <span id="count"></span>
     <button id="next" type="button">Next</button>
   </nav>
-  <button id="skip" type="button">Skip to the room</button>
+  <button id="skip" type="button">Exit to the room</button>
 </article>
 
 <div id="strip" aria-label="Jump to an item"></div>
@@ -80,6 +79,16 @@
   </div>
   <footer><button id="off" type="button">Leave the PC</button><span id="os-time"></span></footer>
 </section>
+
+<dialog id="hello" aria-labelledby="h-name">
+  <h2 id="h-name" tabindex="-1" autofocus>Welcome to my desk</h2>
+  <p>I'm Prabesh, a .NET developer in Kathmandu. There are two ways to look around.</p>
+  <h3>Portfolio mode</h3>
+  <p>Here for work? A quick tour in five stops: me, my career, projects, skills and contacts.</p>
+  <h3>The room</h3>
+  <p>Everything else I love, to explore in detail. Leave the portfolio any time with "Exit to the room"<span class="key"> or the Esc key</span>.</p>
+  <div><button id="h-work" type="button">Start the portfolio</button><button id="h-room" type="button">Explore the room</button></div>
+</dialog>
 
 <dialog id="list" aria-label="Everything on the desk">
   <header><h2>Everything here</h2><button id="l-close" type="button" aria-label="Close">&times;</button></header>

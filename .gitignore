@@ -1,0 +1,21 @@
+# system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# never commit these
+.env
+.env.*
+*.pem
+*.key
+
+# local copies
+*.zip
+node_modules/
+.wrangler/
+
+# leftover unzipped copy of the setup files
+/github/

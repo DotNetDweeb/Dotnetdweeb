@@ -1,73 +1,15 @@
-// The references, drawn one at a time from pictures Prabesh sent. All pixels are placed here, nothing is traced.
-// Messi and the cup on one side, the signed shirt on the other.
+// The references, drawn one at a time from pictures Prabesh sent. All pixels are placed here.
+// Only the frame. app.js lays the two pictures on top: shots/messi.png, recreated from a photo, and shots/shirt.png.
 REAL.messi = (k, X, Y) => {
-  const w = 190, h = 118, c = document.createElement('canvas'); c.width = w; c.height = h; const g = kit(c.getContext('2d')), { px, ell, poly, line } = g;
+  const w = 190, h = 118, c = document.createElement('canvas'); c.width = w; c.height = h; const g = kit(c.getContext('2d')), { px } = g;
   k.box(X, Y, w + 16, h + 16, '#8a6428', '#d8ad55', '#4d3413'); k.box(X + 3, Y + 3, w + 10, h + 10, '#5e4218', '#a37a34', '#c99b45'); k.px(X + 6, Y + 6, w + 4, h + 4, '#0b0d16');
   // one night, one stadium, right across the picture
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot((x - 120) / 120, (y - 40) / 90), n = Math.max(0, Math.min(4, Math.floor((1.25 - d) * 4 + ((x + y) % 2 ? .25 : -.25)))); px(x, y, 1, 1, ['#080b16', '#0c1222', '#111b30', '#172641', '#1d3152'][n]); }
-  for (const [x, y, r, a] of [[12, 14, 7, .2], [30, 5, 4, .26], [103, 10, 6, .24], [118, 30, 4, .18], [8, 42, 5, .18], [184, 9, 6, .24], [181, 66, 5, .16], [107, 52, 5, .16], [22, 30, 3, .22]]) { ell(x, y, r, r, `rgba(255,236,180,${a})`); ell(x, y, r - 2, r - 2, `rgba(255,244,214,${a})`); }
-  for (let i = 0; i < 190; i++) px(i * 37 % w, 78 + i * 17 % 38, 1, 1, i % 3 ? '#2a3c62' : i % 5 ? '#54699a' : '#d9d2b8');
-
-  // ---- the captain, square on to you
-  const B = [[4, 118], [8, 88], [17, 74], [34, 66], [46, 60], [76, 60], [88, 66], [101, 74], [109, 88], [112, 118]];
-  grow(B, P.k, g); cut(g, 0, 0, w, h, q => q.poly(B, '#f4f3ed'), q => {
-    for (const [a, b] of [[28, 11], [54, 14], [83, 11]]) q.px(a, 56, b, 62, '#74aedd'); q.poly([[45, 58], [77, 58], [70, 72], [61, 77], [52, 72]], '#1a1c26'); q.poly([[48, 56], [74, 56], [68, 70], [61, 74], [54, 70]], '#b97c55');
-    q.line(20, 80, 23, 117, 'rgba(26,36,72,.32)', 2); q.line(97, 80, 94, 117, 'rgba(26,36,72,.36)', 2); for (const [a, b, d, e] of [[42, 76, 47, 104], [78, 74, 74, 104], [34, 96, 40, 116]]) q.line(a, b, d, e, 'rgba(26,36,72,.16)', 3); q.line(12, 84, 34, 69, 'rgba(255,255,255,.9)', 2);
-  });
-  figure(g, 44, 42, 36, 30, [[17, 4, 17, 22, 11, 12, '#b97c55']]); px(50, 58, 24, 5, 'rgba(70,34,26,.45)');
-  for (const s of [-1, 1]) { ell(61 + s * 19, 34, 3, 6, P.k); ell(61 + s * 19, 34, 2, 5, s < 0 ? '#d99a6c' : '#bd7d55'); px(61 + s * 19, 32, 1, 4, '#8d5236'); }
-  const F = [[43, 20], [47, 13], [75, 13], [79, 20], [79, 36], [77, 45], [73, 52], [67, 57], [55, 57], [49, 52], [45, 45], [43, 36]];
-  grow(F, P.k, g); cut(g, 0, 0, w, h, q => q.poly(F, '#e2a87b'), q => {
-    for (let y = 12; y < 58; y++) for (let x = 42; x < 81; x++) { const u = (x - 60) / 19, v = (y - 34) / 26, l = 1.1 - Math.max(0, u + .1) ** 2 * .42 - Math.max(0, -u - .35) * .25 - Math.max(0, v) * .1; q.px(x, y, 1, 1, tone('#e0a578', step(l, 9))); }
-    q.poly([[56, 20], [67, 20], [65, 26], [58, 26]], '#efbd92'); q.px(48, 38, 5, 2, '#ecb086'); q.px(69, 38, 4, 2, '#dc9a70');
-    // beard: up the jaw, over the lip
-    const D = ['#6d4129', '#5a3421', '#85543a']; for (let y = 34; y < 58; y++) for (let x = 42; x < 81; x++) { const a = Math.abs(x - 61), side = a > 17.5 - Math.max(0, y - 36) * .62, lip = y > 42 && a < 10 && y < 47 && !(a < 1 && y < 44), low = y > 46; if (side || lip || low) q.px(x, y, 1, 1, D[(x * 7 + y * 5 + (x * y) % 3) % 3]); }
-  });
-  // eyes on you
-  for (const s of [-1, 1]) {
-    const e = 61 + s * 9, m = (dx, y, W, H, col) => px(s > 0 ? e + dx : e - dx - W + 1, y, W, H, col);
-    m(-4, 26, 3, 1, '#4a2e22'); m(-2, 25, 6, 1, '#33201a'); m(-3, 26, 7, 1, '#3d271f'); m(4, 26, 2, 1, '#5a3a2b');            // brow
-    m(-5, 28, 9, 1, '#c08259'); m(-4, 30, 8, 1, '#2a1814'); m(3, 31, 2, 1, '#2a1814');            // lid, lashes
-    m(-4, 31, 7, 2, '#f2ece2'); px(e - s - 1, 31, 3, 2, '#5a3520'); px(e - s, 31, 1, 2, '#140c0a'); px(e - s - 1, 31, 1, 1, '#fff');
-    m(-4, 33, 7, 1, '#a9694a'); m(-3, 35, 6, 1, '#cf9068');
-  }
-  px(58, 29, 1, 9, '#c98d62'); px(60, 28, 2, 11, '#f3c59c'); px(64, 30, 1, 8, '#bb7b54'); px(57, 38, 9, 3, '#d99a6e'); px(59, 37, 4, 3, '#f3c59c'); px(56, 39, 1, 2, '#a9694a'); px(65, 39, 1, 2, '#96583c'); px(58, 41, 2, 1, '#6e3a28'); px(63, 41, 2, 1, '#6e3a28'); px(60, 41, 3, 1, '#b8754f');
-  // hair: tight at the sides, brushed up on top
-  const H = [[42, 31], [41, 21], [43, 12], [48, 6], [55, 4], [64, 1], [72, 3], [78, 8], [80, 14], [81, 22], [80, 31], [79, 31], [78, 22], [75, 16], [69, 14], [62, 16], [55, 14], [48, 16], [45, 22], [43, 31]];
-  grow(H, P.k, g); cut(g, 0, 0, w, h, q => q.poly(H, '#2e1c16'), q => { for (let i = 0; i < 17; i++) { const a = 43 + i * 2.3; q.line(a, 17, a + 3 + i % 3, 5 + i % 4, i % 3 ? '#4d3124' : '#6d4730'); } for (let y = 19; y < 33; y++) for (const a of [41, 42, 43, 79, 80, 81]) q.px(a, y, 1, 1, (a + y) % 2 ? '#7a5340' : y > 25 ? '#8d6149' : '#5a3a2b'); q.line(50, 7, 61, 4, '#7d5539'); });
-  px(44, 24, 1, 8, '#6b4431'); px(78, 24, 1, 8, '#4d2f22');
-
-  // ---- the cup, its crown against his lips
-  
-  const C = [[50, 66], [72, 66], [70, 76], [67, 86], [69, 97], [74, 110], [48, 110], [53, 97], [55, 86], [52, 76]]; grow(C, P.k, g);
-  cut(g, 0, 0, w, h, q => q.poly(C, '#d99a24'), q => { for (let y = 64; y < 112; y++) for (let x = 46; x < 77; x++) { const t = (x - 61) / 12, a = Math.sin((y - 64) * .2 + t * 3.4); q.px(x, y, 1, 1, tone(a > .55 ? '#ffd873' : a < -.45 ? '#a5680f' : '#dda02a', step(1.14 - Math.abs(t + .25) * .5))); } q.px(46, 101, 30, 3, '#2f8a58'); q.px(46, 106, 30, 2, '#2f8a58'); q.px(52, 101, 4, 1, '#8fe0ae'); });
-  orb(g, 61, 62, 14, 14, (u, v) => { const a = Math.sin(u * 5 + v * 4) + Math.sin(v * 7 - u * 3); return a > .9 ? '#ffe28a' : a < -.9 ? '#a86c14' : '#e3a62c'; }, { gloss: 1 }); for (const [a, b, d, e] of [[52, 57, 57, 53], [62, 65, 70, 62]]) line(a, b, d, e, '#fff0b4');
-  px(57, 46, 9, 1, '#4a2a1c'); px(58, 47, 7, 1, '#a9694f'); px(59, 48, 5, 1, '#7a4c10'); // the kiss
-  // forearms come up from both sides and close around the stem
-  figure(g, 0, 66, 122, 52, [[14, 30, 10, 52, 10, 11, '#f4f3ed'], [16, 47, 45, 23, 7.4, 5, '#d3966a'], [46, 21, 54, 15, 5, 4.2, '#e0a577'], [54, 11, 63, 10, 2.2, 2, '#e0a577'], [55, 15, 65, 14.6, 2.3, 2, '#e0a577'], [55, 19, 65, 19.2, 2.3, 2, '#e0a577'], [54, 23, 63, 23.6, 2.2, 1.9, '#e0a577']], q => { for (let i = 0; i < 46; i++) { const t = (i * 7 % 23) / 23; q.px(19 + t * 24, 46 - t * 20 + (i * 5 % 9) - 5, i % 3 ? 2 : 1, 1, i % 4 ? '#5b4a4e' : '#39343f'); } });
-  figure(g, 0, 66, 122, 52, [[101, 30, 107, 52, 10, 11, '#f4f3ed'], [102, 49, 78, 35, 7.2, 5, '#c98a60'], [77, 33, 71, 29, 5, 4.2, '#dca073'], [69, 25.4, 60, 26, 2.2, 2, '#dca073'], [68, 29.6, 58, 30.4, 2.3, 2, '#dca073'], [68, 33.8, 59, 34.6, 2.2, 1.9, '#dca073']]);
-  // ---- the shirt, hung in the lights on the right
-  const S = [[22, 4], [29, 1], [41, 1], [48, 4], [59, 11], [69, 34], [57, 40], [53, 31], [53, 90], [17, 90], [17, 31], [13, 40], [1, 34], [11, 11]], sx = 117, sy = 14;
-  // the shirt's own half: plain warm linen, lit from above
-  for (let y = 0; y < h; y++) for (let x = 112; x < w; x++) { const d = Math.hypot((x - 152) / 52, (y - 42) / 84), n = Math.max(0, Math.min(3, Math.floor((1.3 - d) * 3.2 + ((x + y) % 2 ? .22 : -.22)))); px(x, y, 1, 1, ['#a39a8b', '#b3aa9a', '#c2b9a9', '#cec6b7'][n]); if ((x * 7 + y * 13) % 11 === 0) px(x, y, 1, 1, 'rgba(90,78,60,.10)'); }
-  cut(g, sx + 3, sy + 4, 72, 94, q => q.poly(S, 'rgba(58,48,38,.38)'), () => {});
-  px(sx + 34, 3, 3, 3, '#5b5348'); line(sx + 35, 4, sx + 35, 11, '#5b5348'); line(sx + 24, 16, sx + 35, 10, '#6e6558'); line(sx + 46, 16, sx + 35, 10, '#6e6558');
-  cut(g, sx, sy, 72, 94, q => grow(S, P.k, q), () => {});
-  cut(g, sx, sy, 72, 94, q => q.poly(S, '#f6f5ef'), q => {
-    for (const [x, b] of [[20, 7], [31, 9], [44, 7]]) q.px(x, 0, b, 94, '#74aedd'); q.poly([[0, 0], [16, 0], [16, 34], [0, 44]], '#f6f5ef'); q.poly([[72, 0], [54, 0], [54, 34], [72, 44]], '#f6f5ef'); q.line(17, 12, 17, 34, 'rgba(40,50,90,.35)'); q.line(53, 12, 53, 34, 'rgba(40,50,90,.35)');
-    q.line(1, 32, 13, 38, P.k, 2); q.line(57, 38, 69, 32, P.k, 2); q.px(17, 87, 37, 3, '#1a1c26'); q.px(18, 87, 35, 1, '#454a60'); q.poly([[26, 0], [44, 0], [41, 6], [29, 6]], '#1a1c26'); q.px(30, 4, 10, 1, '#e9e2cf');
-    for (const [a, b, d, e, s] of [[6, 20, 12, 34, .16], [63, 20, 58, 34, .2], [21, 62, 24, 86, .14], [49, 58, 45, 86, .2], [35, 66, 34, 86, .1], [19, 44, 24, 58, .1], [51, 40, 47, 56, .16]]) q.line(a, b, d, e, `rgba(26,36,72,${s})`, 3); for (const [a, b, d, e] of [[14, 11, 23, 6], [19, 40, 19, 80], [28, 64, 29, 84]]) q.line(a, b, d, e, 'rgba(255,255,255,.65)');
-  });
-  const N = '#14151d'; let nx = sx + 20; for (const m of ['10001 11011 10101 10001 10001', '1111 1000 1110 1000 1111', '1111 1000 1111 0001 1111', '1111 1000 1111 0001 1111', '1 1 1 1 1']) { const R = m.split(' '); R.forEach((r, j) => [...r].forEach((b, i) => +b && px(nx + i + (m.length < 10 ? 0 : 0), sy + 13 + Math.round(j * 1.6), 1, j < 4 ? 2 : 1, N))); nx += R[0].length + 2; }
-  const ny = sy + 27; poly([[sx + 21, ny + 4], [sx + 26, ny], [sx + 30, ny], [sx + 30, ny + 28], [sx + 25, ny + 28], [sx + 25, ny + 7], [sx + 21, ny + 9]], N); px(sx + 34, ny + 1, 16, 27, N); px(sx + 35, ny, 14, 29, N); px(sx + 39, ny + 6, 6, 17, '#8fbfe6'); px(sx + 40, ny + 5, 4, 19, '#8fbfe6');
-  let z = [sx + 24, sy + 71]; for (const p of [[31, 62], [29, 73], [35, 65], [37, 71], [42, 66], [41, 72], [50, 64]]) { const b = [sx + p[0], sy + p[1]]; line(...z, ...b, '#2c3052'); z = b; }
-
-  for (let i = 0; i < 74; i++) { const x = i * 53 % w, y = i * 31 % h; if ((x > 36 && x < 86) || (x < 113 && y > 64) || x > 105) continue; px(x, y, i % 3 ? 1 : 2, i % 4 ? 2 : 1, ['#ffd873', '#e3a62c', '#fff4cf', '#7fbde6'][i % 4]); }
   // the bar between the two halves, same moulding as the frame
-  px(109, 0, 7, h, P.k); px(110, 0, 5, h, '#8a6428'); px(110, 0, 1, h, '#d8ad55'); px(112, 0, 1, h, '#5e4218'); px(114, 0, 1, h, '#4d3413'); px(116, 0, 2, h, 'rgba(50,40,30,.35)');
+  px(91, 0, 7, h, P.k); px(92, 0, 5, h, '#8a6428'); px(92, 0, 1, h, '#d8ad55'); px(94, 0, 1, h, '#5e4218'); px(96, 0, 1, h, '#4d3413');
   k.ctx.drawImage(c, X + 8, Y + 8);
   for (let i = 0; i < 26; i++) { k.px(X + 9 + i, Y + 35 - i, 2, 1, 'rgba(255,255,255,.09)'); k.px(X + 176 + i, Y + 120 - i, 2, 1, 'rgba(255,255,255,.08)'); }
-  k.box(X + 38, Y + h + 6, 50, 9, '#e4b23f', '#ffe39a', '#8a6420'); k.tiny('LUSAIL 2022', X + 42, Y + h + 8, '#4a3210');
+  k.box(X + 28, Y + h + 6, 50, 9, '#e4b23f', '#ffe39a', '#8a6420'); k.tiny('LUSAIL 2022', X + 32, Y + h + 8, '#4a3210');
 };
 
 // the aegis, redrawn from the reference photo. 54 x 52 plus a stand; X is its left edge, Y the shelf top.

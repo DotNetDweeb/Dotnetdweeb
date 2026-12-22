@@ -28,6 +28,7 @@ ul { list-style: none; padding: 0; }
 .at { color: #5f5237; font-size: 15.5px; }
 .work { display: grid; gap: 30px; }
 .work li { display: grid; grid-template-columns: 290px 1fr; gap: 24px; align-items: start; }
+.work li > div:only-child { grid-column: 1/-1; }
 .work img { width: 100%; height: auto; border: 2px solid #20202c; background: #20202c; }
 .work p { margin-top: 6px; }
 dl { display: grid; gap: 14px; }

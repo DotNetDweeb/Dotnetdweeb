@@ -10,11 +10,11 @@ const SITE = {
     title: 'Clumsy, lazy and somehow getting there',
     story: [
       "Hi, I'm Prabesh. I make my way through life the way I make my way through a dark room: slowly, with confidence, straight into the table.",
-      "I'm also lazy. I write software for a living because I would rather spend six hours automating a job than ten minutes doing it. That has worked since 2018, so nobody has stopped me.",
-      "Off the clock I'm a full-time audience. Movies, TV shows, anime, video games. When I say 'one more episode' I mean the season. When I say 'last match' I mean nothing at all.",
-      "The part I'm never lazy about is people. Give me the ones I care about, some food and something to watch, and I have no further requests. Chopper is invited too, obviously.",
+      "I grew up playing games, and computers were everything to me. Hence the career choice. It helps that I'm also lazy: I would rather spend six hours automating a job than ten minutes doing it. That has worked since 2018, so nobody has stopped me.",
+      "Off the clock I'm a full-time audience. Movies, TV shows, anime, video games, and manhwas, which I'm an avid lover of. When I say 'one more episode' I mean the season. When I say 'last match' I mean nothing at all. Jokes aside, I have a deep affection for every show I've watched, and I believe they made me the person I am today.",
+      "My favourite thing is spending time with my people. Add some food and something to watch, and I have no further requests. Chopper is invited too, obviously.",
     ],
-    stats: [['Clumsiness', 97], ['Laziness', 92], ['Showing up for my people', 100], ['Going to bed on time', 6]],
+    stats: [['Clumsiness', 97], ['Laziness', 92], ['Spending time with my people', 100], ['Going to bed on time', 6]],
   },
   linkedin: 'https://www.linkedin.com/in/prabeshbasnet/',
   instagram: 'https://www.instagram.com/prabesh.squarepants/',
@@ -26,8 +26,8 @@ const SITE = {
     { role: 'Expert AI trainer', at: 'SME Careers', when: '2025 to now' },
     { role: 'AI trainer, coding', at: 'Invisible', when: '2024 to now', what: 'Part of the pilot for expert AI training with coding.' },
     { role: 'AI training project', at: 'SME Careers', when: 'Oct 2026 to Nov 2026' },
-    { role: 'Freelance Software Developer', at: 'Upwork', when: 'Jul 2022 to now', what: "Multiple projects, including work with DMVs and children's welfare." },
-    { role: '.NET Software Engineer', at: 'Doohclick AB, Stockholm', when: 'Sep 2022 to Dec 2024', what: 'Domain-driven design and microservices, with ABP and MassTransit.' },
+    { role: 'Freelance Software Developer', at: 'Upwork', when: 'Jul 2022 to now', what: "Two years with a US client on several VB.NET and ASP.NET projects, writing tests and working in an agile team. Other projects include work with DMVs and children's welfare." },
+    { role: '.NET Software Engineer', at: 'Doohclick AB, Stockholm', when: 'Sep 2022 to Dec 2024', what: 'Architecture on the ABP Framework with a multi-tenant setup, plus domain-driven design, microservices and MassTransit.' },
     { role: 'Senior Full Stack .NET Engineer', at: 'Janata Technologies', when: 'Jul 2021 to Aug 2022', what: 'Team lead. C# on the server, Azure and AWS, React and JavaScript in front.' },
     { role: 'Mid Level .NET Developer', at: 'Janata Technologies', when: 'Jul 2020 to Jul 2021' },
     { role: 'Junior .NET Developer', at: 'Janata Technologies', when: 'Jul 2019 to Jul 2020', what: 'One of a team of five.' },
@@ -41,10 +41,11 @@ const SITE = {
   skills: {
     'AI': ['AI engineering', 'AI agents', 'AI training', 'Claude', 'Python', 'Data science'],
     'Front end': ['JavaScript', 'React', 'React Native', 'Angular', 'AngularJS', 'jQuery', 'HTML5', 'CSS3', 'Bootstrap', 'Google Maps API'],
-    'Back end': ['C#', '.NET', 'ASP.NET Core', 'REST APIs', 'Microservices', 'Domain-driven design', 'ABP', 'MassTransit', 'EF Core', 'Dapper'],
+    'Back end': ['C#', '.NET', 'ASP.NET Core', 'REST APIs', 'Microservices', 'Domain-driven design', 'ABP', 'MassTransit', 'EF Core', 'Dapper', 'VB.NET', 'Express'],
     'Data and cloud': ['MongoDB', 'MySQL', 'Redis', 'Azure', 'AWS', 'S3', 'CloudFront', 'Lambda', 'Terraform', 'GitHub Actions'],
   },
   // shots: [{ src: 'shots/name.png', caption: '' }] shows up on the television. link can be left out.
+  // A project with no pictures can have a slate instead: words for the TV, with a caption under it.
   projects: [
     { name: 'Willowbrook', what: 'A pixel-art town that runs itself. AI residents walk, drive, work and gossip, with 18 laws, a court, emergency crews and weather.', shots: [
       { src: 'shots/willowbrook-town.webp', caption: 'The middle of town' },
@@ -57,6 +58,8 @@ const SITE = {
       { src: 'shots/willowbrook-pier.webp', caption: 'Down at the pier' },
       { src: 'shots/willowbrook-controls.webp', caption: 'The City tab: weather, laws and trouble on demand' },
     ] },
+    { name: 'Nieto', what: "I'm currently working on different internal projects for Nieto, especially AI engineering. We started with .NET and Angular, and now we use React, Express and whatever works well with AI.", slate: ['AI engineering', 'React, Express', '.NET, Angular'], caption: 'In progress now' },
+    { name: 'ABP Framework', what: 'Architecture work on the ABP Framework during my two years at Doohclick, with a setup for multiple tenants.', slate: ['Architecture', 'Multi-tenant', 'ABP Framework'], caption: 'At Doohclick, Sep 2022 to Dec 2024' },
     { name: 'MoveRide', what: "The REST API behind Nepal's ride sharing platform. ASP.NET Core 6, with a React Native app in front.", shots: [
       { src: 'shots/moveride-app.webp', caption: 'Recreated mockup: booking a ride, then watching it arrive' },
       { src: 'shots/moveride-api.webp', caption: 'Recreated mockup: the API behind it' },
@@ -108,7 +111,7 @@ const STOPS = [
   { id: 'phones', g: 'Office', name: 'Headphones', r: [408, 203, 42, 46], text: 'On means busy. Off also means busy.' },
   { id: 'drawers', g: 'Office', name: 'The drawers', r: [4, 295, 196, 44], text: 'bin and obj. If nothing works, empty both and try again.' },
 
-  { id: 'kiss', g: 'Games', name: 'Messi, Lusail 2022', from: 'the World Cup final', r: [324, -240, 206, 134], text: '18 December 2022. Argentina 3, France 3, then penalties, then this. The number 10 shirt hangs right beside it.' },
+  { id: 'kiss', g: 'Games', name: 'Messi, Lusail 2022', from: 'the World Cup final', r: [324, -240, 206, 134], text: '18 December 2022. Argentina 3, France 3, then penalties, then this. The number 10 shirt hangs right beside it. I recreated the picture in pixels from a photo of that night.' },
   { id: 'aegis', g: 'Games', name: 'Aegis of Champions', from: 'Dota 2', r: [348, -76, 58, 60], text: 'The trophy from The International. Nobody in this house has won one, so please do not ask to see the engraving.' },
   { id: 'rug', g: 'Games', name: 'The Dota 2 rug', from: 'Dota 2', r: [130, 398, 380, 48], text: 'Radiant on the left, Dire on the right, a river in between. Chopper has never once stayed in his lane.' },
   { id: 'console', g: 'Games', name: 'PS5', from: 'PlayStation', r: [136, 164, 44, 86], text: 'Lives beside the lamp, taller than most of the furniture. The controller never makes it back to the dock.' },

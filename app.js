@@ -78,6 +78,15 @@ const sn = { x: 570, y: 180, left: true };
 const wing = layer(560, 176, 21, 9); wing.id = 'snitch';
 function drawWing() { wing.width = 21 * K; wing.height = 9 * K; const g = wing.getContext('2d'); g.scale(K, K); const { poly, ell, px } = kit(g), u = tick % 2; if (sn.left) { g.translate(21, 0); g.scale(-1, 1); } poly([[0, u * 3], [9, 3], [7, 6]], '#fbfaf4'); poly([[20, u * 3], [11, 3], [13, 6]], '#dfe6ea'); ell(10, 5, 3, 3, P.k); ell(10, 5, 2, 2, '#f3bf38'); px(9, 4, 1, 1, '#fff3b0'); px(8, 6, 5, 1, '#b47f16'); }
 
+// pictures in frames have their own pixels, finer than the room's: [stop, file, where it hangs, glint on the glass]
+const PICS = [['me', 'shots/portrait.png', [70, 244, 28, 34], [18, 9]], ['kiss', 'shots/messi.png', [332, -232, 91, 116], [1, 28]], ['kiss', 'shots/shirt.png', [430, -232, 92, 118], [80, 114]]].map(([id, src, r, glint]) => ({ id, r, glint, c: layer(...r), im: Object.assign(new Image(), { src }) }));
+function hang({ c, im, r, glint }) {
+  if (!im.complete || !im.naturalWidth) return; const n = im.naturalWidth / r[2], g = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight; g.drawImage(im, 0, 0);
+  g.fillStyle = 'rgba(255,255,255,.09)'; for (let i = 0; i < 9 * n; i++) g.fillRect(glint[0] * n + i, glint[1] * n - i, n, 1);
+  if (!state.lamp) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#2b3448'; g.fillRect(0, 0, c.width, c.height); }
+}
+for (const p of PICS) p.im.onload = () => { hang(p); const i = STOPS.findIndex(s => s.id === p.id); $('strip').children[i]?.replaceChildren(thumb(STOPS[i], 48)); };
+
 function build() {
   const o = overview(); K = Math.max(2, Math.min(weak ? 2 : 3, Math.ceil(o.s * (devicePixelRatio || 1))));
   paintRoom();
@@ -86,7 +95,7 @@ function build() {
     paintLit(loose[n], d.x, d.y, d.w, d.h, g => d.draw(kit(g)));
   }
   for (const a of LIVE) { a.lit = null; a.c = a.c || layer(...a.r); a.c.width = a.r[2] * K; a.c.height = a.r[3] * K; a.k = kit(a.c.getContext('2d')); a.k.ctx.scale(K, K); redraw(a); }
-  world.append(wing); drawWing();
+  world.append(wing); drawWing(); PICS.forEach(hang);
 }
 const redraw = a => { a.k.ctx.clearRect(0, 0, a.r[2], a.r[3]); a.draw(a.k); };
 const redrawId = id => redraw(LIVE.find(a => a.id === id));
@@ -97,7 +106,7 @@ const size = () => [innerWidth, innerHeight], narrow = () => innerWidth <= 820 |
 function overview() { const [w, h] = size(); return { x: cam.homeX || 320, y: w / h < 1.4 ? 150 : 124, s: Math.max(w / h < 1.67 ? Math.max(w / 660, h / 560) : h / 404, w / WORLD.w) }; }
 function place(c, move) {
   const [w, h] = size(), hw = w / 2 / c.s, hh = h / 2 / c.s, mid = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
-  cam.s = c.s; cam.x = mid(c.x, WORLD.x + hw, WORLD.x + WORLD.w - hw); cam.y = mid(c.y, WORLD.y + hh, WORLD.y + WORLD.h - hh + (c.under || 0));
+  cam.s = c.s; cam.under = c.under || 0; cam.x = mid(c.x, WORLD.x + hw, WORLD.x + WORLD.w - hw); cam.y = mid(c.y, WORLD.y + hh, WORLD.y + WORLD.h - hh + cam.under);
   world.classList.toggle('move', !!move && !calm); world.classList.toggle('near', cam.s > K * .95 / (devicePixelRatio || 1) * 1.3);
   world.style.transform = `translate3d(${w / 2 - (cam.x - WORLD.x) * cam.s}px,${h / 2 - (cam.y - WORLD.y) * cam.s}px,0) scale(${cam.s})`;
 }
@@ -124,25 +133,25 @@ function words(s) {
 const WORK = STOPS.filter(s => s.g === 'Portfolio').length, inWork = i => i < WORK; // the portfolio stops come first in STOPS
 const memo = { get(k) { try { return localStorage[k]; } catch {} }, set(k, v) { try { localStorage[k] = v; } catch {} } };
 const seen = new Set((memo.get('seen') || '').split(',').filter(id => STOPS.some((s, i) => s.id === id && !inWork(i))));
-let open = memo.get('room') === '1'; // has the rest of the room been opened yet?
-function doors() { body.classList.toggle('work', !open); $('explore').hidden = open; $('up').hidden = $('down').hidden = $('index').hidden = !open; $('tour').textContent = 'Portfolio'; $('index').innerHTML = `<span class="lg">Everything here</span><span class="sm">all</span> ${seen.size}/${STOPS.length - WORK}`; }
-function explore() { const first = !open; open = true; memo.set('room', '1'); doors(); if (state.at >= 0) home(); else place(overview(), true); if (first) flash('Now click anything in here.'); }
+let hinted = false; // the first time the room is open to explore, say how
+function hint() { if (hinted) return; hinted = true; flash(matchMedia('(pointer: coarse)').matches ? 'Drag, pinch or tap anything' : 'Drag to look around, click anything'); }
+function tally() { $('index').innerHTML = `<span class="lg">Everything here</span><span class="sm">all</span> ${seen.size}/${STOPS.length - WORK}`; }
 function flash(t) { $('tag').textContent = t; putTag(innerWidth / 2, narrow() ? 70 : 18); clearTimeout(flash.t); flash.t = setTimeout(hideTag, 3800); }
-const go = d => { const n = state.at + d; state.dir = d; if (state.at < 0) look(open ? (d < 0 ? -1 : WORK) : 0, false); else if (inWork(state.at)) { if (n >= WORK) explore(); else look(Math.max(0, n), false); } else look(n < WORK ? STOPS.length - 1 : n >= STOPS.length ? WORK : n, false); state.dir = 0; };
+const go = d => { const n = state.at + d; state.dir = d; if (state.at < 0) look(d < 0 ? -1 : WORK, false); else if (inWork(state.at)) { if (n >= WORK) home(); else look(Math.max(0, n), false); } else look(n < WORK ? STOPS.length - 1 : n >= STOPS.length ? WORK : n, false); state.dir = 0; };
 function thumb(s, size) { // a small crop of the lit drawing
   const c = document.createElement('canvas'), m = Math.max(s.r[2], s.r[3]) + 6, g = c.getContext('2d'); c.width = c.height = size; g.imageSmoothingEnabled = m < size; const x = s.r[0] + s.r[2] / 2 - m / 2 - WORLD.x, y = s.r[1] + s.r[3] / 2 - m / 2 - WORLD.y; g.drawImage(room, x, y, m, m, 0, 0, size, size);
   const put = (el, r) => el && g.drawImage(el, (r[0] - WORLD.x - x) * size / m, (r[1] - WORLD.y - y) * size / m, r[2] * size / m, r[3] * size / m); const hit = r => r[0] < s.r[0] + s.r[2] && r[0] + r[2] > s.r[0] && r[1] < s.r[1] + s.r[3] && r[1] + r[3] > s.r[1];
-  for (const a of LIVE) if (hit(a.r)) put(a.c, a.r); for (const [n, d] of Object.entries(LOOSE)) { const r = [d.x, d.y, d.w, d.h]; if (hit(r)) put(loose[n], r); } return c;
+  for (const p of PICS) if (hit(p.r)) put(p.c, p.r); for (const a of LIVE) if (hit(a.r)) put(a.c, a.r); for (const [n, d] of Object.entries(LOOSE)) { const r = [d.x, d.y, d.w, d.h]; if (hit(r)) put(loose[n], r); } return c;
 }
 function strip(i) { const el = $('strip'), w = inWork(i); if (!el.childElementCount) STOPS.forEach((s, n) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', s.name); b.append(thumb(s, 48)); b.onclick = () => { state.dir = n > state.at ? 1 : -1; look(n, false); state.dir = 0; }; el.append(b); }); [...el.children].forEach((b, n) => { b.hidden = inWork(n) !== w; b.toggleAttribute('aria-current', n === i); }); const b = el.children[i]; el.scrollTo({ left: b.offsetLeft - el.clientWidth / 2 + 28, behavior: calm ? 'auto' : 'smooth' }); }
 function look(i, focus = true) {
-  const card = $('card'), s = STOPS[i = (i + STOPS.length) % STOPS.length]; state.at = i; body.classList.add('focus'); hideTag();
-  const w = inWork(i); if (!w && !seen.has(s.id)) { seen.add(s.id); memo.set('seen', [...seen]); doors(); if (seen.size === STOPS.length - WORK) flash('You found everything!'); }
-  $('c-name').textContent = s.name; $('c-from').innerHTML = s.from ? `From ${esc(s.from)}. <a href="credits.html">Fan art</a>` : ''; $('c-text').innerHTML = words(s); $('c-act').hidden = !s.act; $('c-act').textContent = s.act || ''; $('count').textContent = w ? `${i + 1} of ${WORK}` : `${i + 1 - WORK} of ${STOPS.length - WORK}`; card.classList.toggle('brief', w); $('prev').disabled = w && i === 0; $('next').textContent = w && i === WORK - 1 ? 'The room' : 'Next'; $('skip').hidden = !w || open || i === WORK - 1;
+  const card = $('card'), s = STOPS[i = (i + STOPS.length) % STOPS.length]; state.at = i; roam = false; body.classList.add('focus'); hideTag();
+  const w = inWork(i); if (!w && !seen.has(s.id)) { seen.add(s.id); memo.set('seen', [...seen]); tally(); if (seen.size === STOPS.length - WORK) flash('You found everything!'); }
+  $('c-name').textContent = s.name; $('c-from').innerHTML = s.from ? `From ${esc(s.from)}. <a href="credits.html">Fan art</a>` : ''; $('c-text').innerHTML = words(s); $('c-act').hidden = !s.act; $('c-act').textContent = s.act || ''; $('count').textContent = w ? `${i + 1} of ${WORK}` : `${i + 1 - WORK} of ${STOPS.length - WORK}`; card.classList.toggle('brief', w); $('prev').disabled = w && i === 0; $('next').textContent = w && i === WORK - 1 ? 'The room' : 'Next'; $('skip').hidden = !w || i === WORK - 1;
   const side = state.dir || 1; card.hidden = false; card.style.setProperty('--g', GROUPS[s.g]); $('c-group').textContent = s.g; $('c-text').scrollTop = 0; strip(i);
   if (!calm) card.animate([{ opacity: 0, transform: `translateX(${side * 26}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); $('card').classList.toggle('right', s.r[0] + s.r[2] / 2 < 330); place(frame(s.r), true); if (focus) $('c-name').focus({ preventScroll: true });
 }
-function home() { const was = STOPS[state.at]; state.at = -1; $('card').hidden = true; body.classList.remove('focus'); if (was) cam.homeX = narrow() ? was.r[0] + was.r[2] / 2 : 320; place(overview(), true); lift(); if (was) document.querySelector(`[data-id="${was.id}"]`)?.focus({ preventScroll: true }); }
+function home() { const was = STOPS[state.at]; state.at = -1; $('card').hidden = true; body.classList.remove('focus'); if (was) cam.homeX = narrow() ? was.r[0] + was.r[2] / 2 : 320; place(overview(), true); lift(); if (was) document.querySelector(`[data-id="${was.id}"]`)?.focus({ preventScroll: true }); hint(); }
 const replay = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); el.addEventListener('animationend', () => el.classList.remove(c), { once: true }); };
 const say = t => { $('c-text').innerHTML = `<p>${esc(t)}</p>`; };
 const BUGS = ['Quack. Is it a missing semicolon?', 'Quack. Have you tried reading the error?', 'Quack. It was null. It is always null.', 'Quack. It is DNS.'];
@@ -157,14 +166,14 @@ const ACT = {
   hammer() { state.bolt = tick + 9; redrawId('bolt'); replay(loose.hammer, 'stuck'); say(LIFT[lift3++ % LIFT.length]); },
   window() { state.rush = tick + 90; say('There they go.'); }, sword() { state.sword = !state.sword; redrawId('edge'); say(state.sword ? 'Yes. Several. Act natural.' : 'All clear.'); }, ring() { state.ring = tick + 60; redrawId('ember'); say('There is writing on the inside. It is mostly terms and conditions.'); }, mask() { state.eyes = tick + 50; redrawId('eyes'); say('It looked back.'); }, dog() { pat(); }, dancer() { state.gust = tick + 34; redrawId('gust'); say('Hold on to your papers.'); }, duck: () => say(BUGS[bug++ % BUGS.length]),
 };
-$('skip').onclick = $('explore').onclick = explore; $('c-text').addEventListener('click', e => { const b = e.target.closest('[data-project]'); if (b) openSheet('Projects', +b.dataset.project); });
+$('skip').onclick = home; $('c-text').addEventListener('click', e => { const b = e.target.closest('[data-project]'); if (b) openSheet('Projects', +b.dataset.project); });
 $('c-act').onclick = () => ACT[STOPS[state.at].id]?.();
 
 const dogStop = STOPS.find(s => s.id === 'dog'), dogRest = dogStop.r, dogBox = () => CHOPPER.mood === 'sleep' ? dogRest : [CHOPPER.x - 54, CHOPPER.y - 72, 108, 78];
 for (const [i, s] of STOPS.entries()) {
-  const b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id; if (inWork(i)) { b.className = 'w'; b.dataset.n = i + 1; } b.setAttribute('aria-label', s.name);
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id; b.setAttribute('aria-label', s.name);
   Object.assign(b.style, { left: s.r[0] - WORLD.x + 'px', top: s.r[1] - WORLD.y + 'px', width: s.r[2] + 'px', height: s.r[3] + 'px' });
-  b.onclick = () => { if (dragged) return; if (s.id === 'pc' && open && state.at < 0) { look(i); setTimeout(openPC, calm ? 0 : 480); } else { if (s.id === 'dog') s.r = dogBox(); look(i); if (s.id === 'dog') pat(); } };
+  b.onclick = () => { if (dragged) return; if (s.id === 'pc' && state.at < 0) { look(i); setTimeout(openPC, calm ? 0 : 480); } else { if (s.id === 'dog') s.r = dogBox(); look(i); if (s.id === 'dog') pat(); } };
   b.onpointerenter = e => e.pointerType === 'mouse' && state.at < 0 && showTag(s); b.onpointerleave = hideTag; b.onfocus = () => b.matches(':focus-visible') && state.at < 0 && showTag(s); b.onblur = hideTag; world.append(b);
 }
 const catcher = document.createElement('button'); catcher.type = 'button'; catcher.setAttribute('aria-label', 'Golden Snitch'); Object.assign(catcher.style, { width: '27px', height: '17px', left: 0, top: 0 }); catcher.tabIndex = -1;
@@ -181,16 +190,40 @@ const level = () => { const o = overview(), h = innerHeight / 2 / cam.s; return 
 const lift = () => { const l = level(); $('up').disabled = l < 0; $('down').disabled = l > 0; };
 const climb = d => { const l = Math.max(-1, Math.min(1, level() + d)), o = overview(), s = l && !narrow() ? Math.max(innerWidth / WORLD.w, o.s * .88) : o.s; place({ s, x: l && !narrow() ? 320 : cam.x, y: l < 0 ? WORLD.y : l > 0 ? WORLD.y + WORLD.h : o.y }, true); cam.homeX = narrow() ? cam.x : 320; lift(); };
 $('up').onclick = () => climb(-1); $('down').onclick = () => climb(1);
-let drag = null, dragged = false;
-stage.addEventListener('pointerdown', e => { dragged = false; if (!body.classList.contains('intro')) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; });
-addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragged && Math.hypot(dx, dy) < 8) return; dragged = true; if (state.at >= 0) return; hideTag(); place({ s: cam.s, x: drag.cx - dx / cam.s, y: drag.cy - dy / cam.s }); cam.homeX = cam.x; });
-stage.addEventListener('wheel', e => { if (state.at >= 0 || state.os || body.classList.contains('intro')) return; e.preventDefault(); hideTag(); place({ s: cam.s, x: cam.x + e.deltaX / cam.s, y: cam.y + e.deltaY / cam.s }); lift(); }, { passive: false });
-addEventListener('pointerup', e => { lift(); if (drag && dragged && state.at >= 0) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); } drag = null; }); addEventListener('pointercancel', () => { drag = null; });
+let drag = null, dragged = false, pinch = null, roam = false; // roam: zoomed by hand while looking at one thing, so a drag pans instead of turning the page
+const fingers = new Map(), still = () => body.classList.contains('intro') || state.os, pageZoom = () => (window.visualViewport?.scale || 1) > 1.01;
+const hold = (x, y) => { drag = { x, y, cx: cam.x, cy: cam.y }; };
+const zoomTo = (s, wx, wy, x, y) => { const o = overview().s; s = Math.max(Math.min(innerWidth / WORLD.w, innerHeight / WORLD.h), Math.min(o * 4.5, s)); place({ s, x: wx - (x - innerWidth / 2) / s, y: wy - (y - innerHeight / 2) / s, under: cam.under }); if (state.at < 0) cam.homeX = cam.x; }; // keep the point (wx, wy) of the room under the spot (x, y) on screen
+const toWorld = (x, y) => [cam.x + (x - innerWidth / 2) / cam.s, cam.y + (y - innerHeight / 2) / cam.s];
+const span = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
+stage.addEventListener('pointerdown', e => {
+  if (e.isPrimary) { fingers.clear(); pinch = null; dragged = false; } if (still() || pageZoom()) return;
+  if (e.pointerType === 'touch') fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) { const m = span(); pinch = { d: m.d, s: cam.s, at: toWorld(m.x, m.y) }; drag = null; dragged = true; roam = state.at >= 0; hideTag(); } else if (fingers.size < 2) hold(e.clientX, e.clientY);
+});
+addEventListener('pointermove', e => {
+  const f = fingers.get(e.pointerId); if (f) { f.x = e.clientX; f.y = e.clientY; }
+  if (pinch) { if (f && !pinch.due) { pinch.due = true; requestAnimationFrame(() => { if (!pinch) return; pinch.due = false; if (fingers.size < 2) return; const m = span(); zoomTo(pinch.s * m.d / pinch.d, ...pinch.at, m.x, m.y); }); } return; }
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragged && Math.hypot(dx, dy) < 8) return; dragged = true; if (state.at >= 0 && !roam) return;
+  hideTag(); place({ s: cam.s, x: drag.cx - dx / cam.s, y: drag.cy - dy / cam.s, under: cam.under }); if (state.at < 0) cam.homeX = cam.x;
+});
+function release(e, swipe) {
+  fingers.delete(e.pointerId); lift();
+  if (pinch) { if (fingers.size < 2) { pinch = null; const [f] = fingers.values(); if (f) hold(f.x, f.y); } return; } // the finger still down carries on as a drag
+  if (swipe && drag && dragged && state.at >= 0 && !roam) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); } drag = null;
+}
+addEventListener('pointerup', e => release(e, true)); addEventListener('pointercancel', e => release(e, false));
+stage.addEventListener('wheel', e => {
+  if (still()) return; if (e.ctrlKey) { e.preventDefault(); hideTag(); roam = state.at >= 0; zoomTo(cam.s * Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) / 100), ...toWorld(e.clientX, e.clientY), e.clientX, e.clientY); lift(); return; } // a trackpad pinch arrives as ctrl and wheel
+  if (state.at >= 0) return; e.preventDefault(); hideTag(); place({ s: cam.s, x: cam.x + e.deltaX / cam.s, y: cam.y + e.deltaY / cam.s }); lift();
+}, { passive: false });
+window.visualViewport?.addEventListener('resize', () => body.classList.toggle('zoomed', pageZoom())); // if the browser itself is zoomed in, let it zoom back out
 
-$('start').onclick = () => { state.lamp = true; Radio.play(0); body.classList.remove('intro'); build(); place(overview(), true); lift(); if (open) { $('tour').focus({ preventScroll: true }); if (innerWidth / cam.s < 560) flash('Drag to look around'); } else setTimeout(() => state.at < 0 && look(0), calm ? 0 : 900); };
+$('start').onclick = () => { state.lamp = true; Radio.play(0); body.classList.remove('intro'); build(); place(overview(), true); lift(); setTimeout(() => { if (state.at < 0 && !state.os) $('hello').showModal(); }, calm ? 0 : 800); };
+$('h-work').onclick = () => { $('hello').close(); look(0); }; $('h-room').onclick = () => { $('hello').close(); home(); $('tour').focus({ preventScroll: true }); }; $('hello').oncancel = () => home();
 $('tour').onclick = () => look(0); $('next').onclick = () => go(1); $('prev').onclick = () => go(-1); $('close').onclick = home;
 addEventListener('keydown', e => {
-  if ($('list').open || $('sheet').open || body.classList.contains('intro')) return;
+  if (document.querySelector('dialog[open]') || body.classList.contains('intro')) return;
   if (state.os) { if (e.key === 'Escape') $('win').hidden ? closePC() : closeWin(); return; }
   if (e.key === 'Escape' && state.at >= 0) home(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
 });
@@ -242,7 +275,7 @@ function startGame() {
   g.raf = requestAnimationFrame(step);
 }
 
-doors();
+tally();
 
 /* ---------- run ---------- */
 const dogButton = document.querySelector('[data-id="dog"]');
@@ -256,7 +289,7 @@ function loop(t) { // twelve frames a second is plenty for pixels, and kind to o
   for (const a of LIVE) if (tick % a.every === 0 && Math.abs(a.r[0] + a.r[2] / 2 - cam.x) < hw + a.r[2] && Math.abs(a.r[1] + a.r[3] / 2 - cam.y) < hh + a.r[3]) redraw(a);
   if (!body.classList.contains('intro')) { drawWing(); if (tick % 20 === 0) hop(false); }
 }
-let rs; addEventListener('visibilitychange', () => Radio.hush(document.hidden)); addEventListener('resize', () => { fit(); clearTimeout(rs); rs = setTimeout(() => { const o = K; const n = Math.max(2, Math.min(weak ? 2 : 3, Math.ceil(overview().s * (devicePixelRatio || 1)))); if (n !== o) build(); if (state.os) paper(); }, 200); });
+let rs; addEventListener('visibilitychange', () => Radio.hush(document.hidden)); addEventListener('resize', () => { if (pageZoom()) return; fit(); clearTimeout(rs); rs = setTimeout(() => { const o = K; const n = Math.max(2, Math.min(weak ? 2 : 3, Math.ceil(overview().s * (devicePixelRatio || 1)))); if (n !== o) build(); if (state.os) paper(); }, 200); });
 function fit() { if (body.classList.contains('intro')) introCam(); else if (state.at >= 0) place(frame(STOPS[state.at].r)); else place(overview()); }
 const font = document.fonts.load('11px "Departure Mono"').catch(() => {});
 Promise.race([font, new Promise(r => setTimeout(r, 2500))]).then(() => { build(); fit(); hop(false); if (!calm) requestAnimationFrame(loop); else setInterval(() => redrawId('clock'), 1000); });
