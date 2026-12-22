@@ -145,7 +145,7 @@ function thumb(s, size) { // a small crop of the lit drawing
 }
 function strip(i) { const el = $('strip'), w = inWork(i); if (!el.childElementCount) STOPS.forEach((s, n) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', s.name); b.append(thumb(s, 48)); b.onclick = () => { state.dir = n > state.at ? 1 : -1; look(n, false); state.dir = 0; }; el.append(b); }); [...el.children].forEach((b, n) => { b.hidden = inWork(n) !== w; b.toggleAttribute('aria-current', n === i); }); const b = el.children[i]; el.scrollTo({ left: b.offsetLeft - el.clientWidth / 2 + 28, behavior: calm ? 'auto' : 'smooth' }); }
 function look(i, focus = true) {
-  const card = $('card'), s = STOPS[i = (i + STOPS.length) % STOPS.length]; state.at = i; roam = false; body.classList.add('focus'); hideTag();
+  const card = $('card'), s = STOPS[i = (i + STOPS.length) % STOPS.length]; state.at = i; body.classList.add('focus'); hideTag();
   const w = inWork(i); if (!w && !seen.has(s.id)) { seen.add(s.id); memo.set('seen', [...seen]); tally(); if (seen.size === STOPS.length - WORK) flash('You found everything!'); }
   $('c-name').textContent = s.name; $('c-from').innerHTML = s.from ? `From ${esc(s.from)}. <a href="credits.html">Fan art</a>` : ''; $('c-text').innerHTML = words(s); $('c-act').hidden = !s.act; $('c-act').textContent = s.act || ''; $('count').textContent = w ? `${i + 1} of ${WORK}` : `${i + 1 - WORK} of ${STOPS.length - WORK}`; card.classList.toggle('brief', w); $('prev').disabled = w && i === 0; $('next').textContent = w && i === WORK - 1 ? 'The room' : 'Next'; $('skip').hidden = !w || i === WORK - 1;
   const side = state.dir || 1; card.hidden = false; card.style.setProperty('--g', GROUPS[s.g]); $('c-group').textContent = s.g; $('c-text').scrollTop = 0; strip(i);
@@ -190,34 +190,36 @@ const level = () => { const o = overview(), h = innerHeight / 2 / cam.s; return 
 const lift = () => { const l = level(); $('up').disabled = l < 0; $('down').disabled = l > 0; };
 const climb = d => { const l = Math.max(-1, Math.min(1, level() + d)), o = overview(), s = l && !narrow() ? Math.max(innerWidth / WORLD.w, o.s * .88) : o.s; place({ s, x: l && !narrow() ? 320 : cam.x, y: l < 0 ? WORLD.y : l > 0 ? WORLD.y + WORLD.h : o.y }, true); cam.homeX = narrow() ? cam.x : 320; lift(); };
 $('up').onclick = () => climb(-1); $('down').onclick = () => climb(1);
-let drag = null, dragged = false, pinch = null, roam = false; // roam: zoomed by hand while looking at one thing, so a drag pans instead of turning the page
+let drag = null, dragged = false, pinch = null;
 const fingers = new Map(), still = () => body.classList.contains('intro') || state.os, pageZoom = () => (window.visualViewport?.scale || 1) > 1.01;
 const hold = (x, y) => { drag = { x, y, cx: cam.x, cy: cam.y }; };
-const zoomTo = (s, wx, wy, x, y) => { const o = overview().s; s = Math.max(Math.min(innerWidth / WORLD.w, innerHeight / WORLD.h), Math.min(o * 4.5, s)); place({ s, x: wx - (x - innerWidth / 2) / s, y: wy - (y - innerHeight / 2) / s, under: cam.under }); if (state.at < 0) cam.homeX = cam.x; }; // keep the point (wx, wy) of the room under the spot (x, y) on screen
+const zoomTo = (s, wx, wy, x, y) => { const o = overview().s; s = Math.max(innerWidth / WORLD.w, innerHeight / WORLD.h, Math.min(o * 4.5, s)); place({ s, x: wx - (x - innerWidth / 2) / s, y: wy - (y - innerHeight / 2) / s }); cam.homeX = cam.x; }; // keep the point (wx, wy) of the room under the spot (x, y) on screen, and never show past its walls
 const toWorld = (x, y) => [cam.x + (x - innerWidth / 2) / cam.s, cam.y + (y - innerHeight / 2) / cam.s];
 const span = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
 stage.addEventListener('pointerdown', e => {
   if (e.isPrimary) { fingers.clear(); pinch = null; dragged = false; } if (still() || pageZoom()) return;
   if (e.pointerType === 'touch') fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size === 2) { const m = span(); pinch = { d: m.d, s: cam.s, at: toWorld(m.x, m.y) }; drag = null; dragged = true; roam = state.at >= 0; hideTag(); } else if (fingers.size < 2) hold(e.clientX, e.clientY);
+  if (fingers.size === 2) { drag = null; dragged = true; if (state.at >= 0) return; const m = span(); pinch = { d: m.d, s: cam.s, at: toWorld(m.x, m.y) }; hideTag(); } // only the open room zooms, not a single thing in it
+  else if (fingers.size < 2) hold(e.clientX, e.clientY);
 });
 addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId); if (f) { f.x = e.clientX; f.y = e.clientY; }
   if (pinch) { if (f && !pinch.due) { pinch.due = true; requestAnimationFrame(() => { if (!pinch) return; pinch.due = false; if (fingers.size < 2) return; const m = span(); zoomTo(pinch.s * m.d / pinch.d, ...pinch.at, m.x, m.y); }); } return; }
-  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragged && Math.hypot(dx, dy) < 8) return; dragged = true; if (state.at >= 0 && !roam) return;
-  hideTag(); place({ s: cam.s, x: drag.cx - dx / cam.s, y: drag.cy - dy / cam.s, under: cam.under }); if (state.at < 0) cam.homeX = cam.x;
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragged && Math.hypot(dx, dy) < 8) return; dragged = true; if (state.at >= 0) return;
+  hideTag(); place({ s: cam.s, x: drag.cx - dx / cam.s, y: drag.cy - dy / cam.s }); cam.homeX = cam.x;
 });
 function release(e, swipe) {
   fingers.delete(e.pointerId); lift();
   if (pinch) { if (fingers.size < 2) { pinch = null; const [f] = fingers.values(); if (f) hold(f.x, f.y); } return; } // the finger still down carries on as a drag
-  if (swipe && drag && dragged && state.at >= 0 && !roam) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); } drag = null;
+  if (swipe && drag && dragged && state.at >= 0) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); } drag = null;
 }
 addEventListener('pointerup', e => release(e, true)); addEventListener('pointercancel', e => release(e, false));
 stage.addEventListener('wheel', e => {
-  if (still()) return; if (e.ctrlKey) { e.preventDefault(); hideTag(); roam = state.at >= 0; zoomTo(cam.s * Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) / 100), ...toWorld(e.clientX, e.clientY), e.clientX, e.clientY); lift(); return; } // a trackpad pinch arrives as ctrl and wheel
-  if (state.at >= 0) return; e.preventDefault(); hideTag(); place({ s: cam.s, x: cam.x + e.deltaX / cam.s, y: cam.y + e.deltaY / cam.s }); lift();
+  if (still() || state.at >= 0) return; e.preventDefault(); hideTag(); if (e.ctrlKey) { zoomTo(cam.s * Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) / 100), ...toWorld(e.clientX, e.clientY), e.clientX, e.clientY); lift(); return; } // a trackpad pinch arrives as ctrl and wheel
+  place({ s: cam.s, x: cam.x + e.deltaX / cam.s, y: cam.y + e.deltaY / cam.s }); lift();
 }, { passive: false });
 window.visualViewport?.addEventListener('resize', () => body.classList.toggle('zoomed', pageZoom())); // if the browser itself is zoomed in, let it zoom back out
+for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => { if (!pageZoom()) e.preventDefault(); }, { passive: false }); // Safari's own page zoom
 
 $('start').onclick = () => { state.lamp = true; Radio.play(0); body.classList.remove('intro'); build(); place(overview(), true); lift(); setTimeout(() => { if (state.at < 0 && !state.os) $('hello').showModal(); }, calm ? 0 : 800); };
 $('h-work').onclick = () => { $('hello').close(); look(0); }; $('h-room').onclick = () => { $('hello').close(); home(); $('tour').focus({ preventScroll: true }); }; $('hello').oncancel = () => home();

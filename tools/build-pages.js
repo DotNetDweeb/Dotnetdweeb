@@ -93,7 +93,7 @@ const own = [
   ['Anime, manga and manhwa', [['One Piece', 'Eiichiro Oda, Shueisha and Toei Animation'], ['Naruto', 'Masashi Kishimoto and Shueisha'], ['Bleach', 'Tite Kubo and Shueisha'], ['Haikyu!!', 'Haruichi Furudate and Shueisha'], [S.manhwas.join(', '), 'their authors, artists and publishers']]],
   ['Books and films', [['Harry Potter', 'J.K. Rowling and Warner Bros.'], ['The Lord of the Rings', 'the Tolkien Estate, Middle-earth Enterprises and Warner Bros.']]],
   ['Games', [['Dota 2 and the Aegis of Champions', 'Valve'], ['PlayStation', 'Sony Interactive Entertainment'], ['Nintendo Switch', 'Nintendo']]],
-  ['Football', [['World Cup trophy', 'FIFA'], ['Argentina shirt', 'the Argentine Football Association and its kit maker'], ['Lionel Messi', 'drawn as a fan. He has nothing to do with this site.']]],
+  ['Football', [['World Cup trophy', 'FIFA'], ['Argentina shirt', 'the Argentine Football Association and its kit maker'], ['Lionel Messi', 'drawn as a fan. He has nothing to do with this site.'], ['The picture of Messi kissing the cup', "my pixel recreation of a press photo from the final, 18 December 2022. The original photo belongs to its photographer. I don't know their name yet, so if it is yours, tell me and I'll add it here."]]],
   ['TV shows', [["The cartoons and sitcoms on the shelves", 'their creators, studios and networks. The covers are my own versions, not the official ones.']]],
 ];
 save('credits.html', `<!DOCTYPE html>

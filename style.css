@@ -111,8 +111,8 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: #7a4573;
 @media (max-width: 720px) { .about #s-body { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 18px 16px 24px; } .snap { width: min(260px, 84%); margin: 0 auto; } }
 @media (max-width: 600px) { .lg { display: none; } .sm { display: inline; } #up, #down, #index { text-transform: capitalize; } #bar button { padding: 0 12px; } }
 @media (max-height: 480px) { #card.brief #c-text { max-height: 30vh; } }
-/* two fingers zoom the room, not the page, so the controls stay put; .zoomed is the way back out if the page was zoomed anyway */
-#bar, #bar *, #card, #card *, #strip, #strip *, #player, #player * { touch-action: pan-x pan-y; }
-.zoomed #stage, .zoomed #world button, .zoomed #bar *, .zoomed #card * { touch-action: auto; }
+/* two fingers zoom the room and nothing else, so the page and its controls stay put; .zoomed is the way back out if the page was zoomed anyway */
+html, body, body * { touch-action: pan-x pan-y; } input[type=range] { touch-action: pan-y; }
+.zoomed *, .zoomed #stage, .zoomed #world button { touch-action: auto; }
 @media (max-height: 480px) { .carts { order: 3; } .focus #card { translate: 0 -50%; bottom: auto; } #skip { margin-top: 2px; min-height: 34px; } #hello h3 { margin-top: 8px; padding-top: 6px; } #hello div { margin-top: 2px; padding: 8px 20px 10px; } #hello { width: min(640px, calc(100% - 28px)); } #hello h2 { margin-bottom: 8px; padding: 5px 20px; } }
 @media (max-height: 640px) and (max-width: 480px) { #hello { font-size: 14px; } #hello h2 { font-size: 20px; margin-bottom: 8px; padding: 6px 20px; } #hello h3 { font-size: 14px; margin-top: 8px; padding-top: 6px; } #hello div { padding: 6px 20px 12px; gap: 6px; } }
