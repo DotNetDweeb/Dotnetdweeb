@@ -1,0 +1,11 @@
+{
+  // Cloudflare serves the files in this folder. .assetsignore lists what stays off the live site.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "dotnetdweeb",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

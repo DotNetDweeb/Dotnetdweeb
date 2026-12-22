@@ -13,5 +13,5 @@
 /departure-mono.woff2
   Cache-Control: public, max-age=2592000
 
-https://:project.pages.dev/*
+https://:project.:account.workers.dev/*
   X-Robots-Tag: noindex
