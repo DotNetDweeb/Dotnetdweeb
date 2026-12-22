@@ -220,6 +220,7 @@ stage.addEventListener('wheel', e => {
 }, { passive: false });
 window.visualViewport?.addEventListener('resize', () => body.classList.toggle('zoomed', pageZoom())); // if the browser itself is zoomed in, let it zoom back out
 for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => { if (!pageZoom()) e.preventDefault(); }, { passive: false }); // Safari's own page zoom
+addEventListener('wheel', e => { if (e.ctrlKey && !pageZoom()) e.preventDefault(); }, { passive: false }); // the same on a computer: ctrl and scroll or a trackpad pinch never zooms the page. Ctrl with plus or minus still does
 
 $('start').onclick = () => { state.lamp = true; Radio.play(0); body.classList.remove('intro'); build(); place(overview(), true); lift(); setTimeout(() => { if (state.at < 0 && !state.os) $('hello').showModal(); }, calm ? 0 : 800); };
 $('h-work').onclick = () => { $('hello').close(); look(0); }; $('h-room').onclick = () => { $('hello').close(); home(); $('tour').focus({ preventScroll: true }); }; $('hello').oncancel = () => home();
