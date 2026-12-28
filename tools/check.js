@@ -10,6 +10,12 @@ for (const f of pages) { for (const m of read(f).matchAll(/(?:src|href)="([^"]+)
 for (const m of read('content.js').matchAll(/['"](shots\/[^'"]+)['"]/g)) if (!m[1].includes('name.png')) exists('content.js', m[1]);
 
 for (const f of pages) for (const m of read(f).matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(m[1]); } catch { say(`${f} has broken search details`); }
+const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+for (const f of walk('batcave')) { // the 3D room
+  if (fs.statSync(path.join(root, f)).size > 25 * 1024 * 1024) say(`${f} is over 25 MB, which Cloudflare does not accept`);
+  if (f.endsWith('.js')) for (const m of read(f).matchAll(/(?:from|import)\s*['"](\.[^'"]+)['"]/g)) if (!fs.existsSync(path.join(root, path.dirname(f), m[1]))) say(`${f} loads ${m[1]}, which does not exist`);
+}
+for (const m of read('batcave/index.html').matchAll(/(?:src|href)="([^"]+)"/g)) if (!/^https?:/.test(m[1]) && !fs.existsSync(path.join(root, 'batcave', m[1].split(/[?#]/)[0]))) say(`batcave/index.html points to ${m[1]}, which does not exist`);
 try { JSON.parse(read('site.webmanifest')); } catch { say('site.webmanifest is not valid JSON'); }
 for (const f of fs.readdirSync(path.join(root, 'shots'))) if (fs.statSync(path.join(root, 'shots', f)).size > 1024 * 1024) say(`shots/${f} is over 1 MB, which is slow on phones`);
 

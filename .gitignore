@@ -19,3 +19,6 @@ node_modules/
 
 # leftover unzipped copy of the setup files
 /github/
+
+# a test password on this computer only
+.dev.vars*

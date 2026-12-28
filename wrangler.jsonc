@@ -2,10 +2,16 @@
   // Cloudflare serves the files in this folder. .assetsignore lists what stays off the live site.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "dotnetdweeb",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // the scoreboard's database: Cloudflare makes it on the first deploy
+  "durable_objects": { "bindings": [{ "name": "SCORES", "class_name": "Scores" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Scores"] }]
 }

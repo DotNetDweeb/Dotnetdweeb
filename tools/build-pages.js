@@ -8,8 +8,8 @@ const save = (name, text) => { const f = D + name, old = fs.existsSync(f) ? fs.r
 const job = j => `    <li><h3>${e(j.role)}</h3><p class="at">${e(j.at)}, ${e(j.when)}</p>${j.what ? `<p>${e(j.what)}</p>` : ''}</li>`;
 const work = p => { const s = (p.shots || [])[0]; return `    <li>${s ? `<img src="${s.src}" alt="${e(p.name)}: ${e(s.caption)}" width="546" height="364" loading="lazy">` : ''}<div><h3>${e(p.name)}</h3><p>${e(p.what)}</p>${/^Recreated/.test(s?.caption || '') ? '<p class="at">The picture is a recreated mockup with sample data.</p>' : ''}${p.link ? `<p><a href="${e(p.link)}">Open ${e(p.name)}</a></p>` : ''}</div></li>`; };
 const links = [['LinkedIn', S.linkedin], ['GitHub', S.github], ['Instagram', S.instagram], ['Facebook', S.facebook]].filter(l => l[1]);
-const title = 'Prabesh Basnet, .NET Developer in Kathmandu, Nepal - dotnetdweeb', desc = 'Prabesh Basnet is a full stack .NET developer in Kathmandu, Nepal. C#, ASP.NET Core, microservices, React and Azure. Experience, projects and contact.';
-const person = { '@type': 'Person', '@id': U + '/#prabesh', name: S.name, alternateName: S.handle, url: U + '/', image: U + '/shots/prabesh.webp', jobTitle: 'Full Stack .NET Developer', description: desc, worksFor: { '@type': 'Organization', name: 'Virtual Champs Global, Inc' }, affiliation: { '@type': 'CollegeOrUniversity', name: 'Coventry University' }, alumniOf: { '@type': 'CollegeOrUniversity', name: 'Patan Multiple Campus' }, address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' }, knowsAbout: ['.NET', 'C#', 'ASP.NET Core', 'Microservices', 'REST APIs', 'React', 'Angular', 'Azure', 'AWS', 'AI engineering'], sameAs: links.map(l => l[1]) };
+const title = 'Prabesh Basnet, .NET/AI Developer in Kathmandu, Nepal - dotnetdweeb', desc = 'Prabesh Basnet is a full stack .NET/AI developer in Kathmandu, Nepal. C#, ASP.NET Core, microservices, React and Azure. Experience, projects and contact.';
+const person = { '@type': 'Person', '@id': U + '/#prabesh', name: S.name, alternateName: S.handle, url: U + '/', image: U + '/shots/prabesh.webp', jobTitle: 'Full Stack .NET/AI Developer', description: desc, worksFor: { '@type': 'Organization', name: 'Virtual Champs Global, Inc' }, affiliation: { '@type': 'CollegeOrUniversity', name: 'Coventry University' }, alumniOf: { '@type': 'CollegeOrUniversity', name: 'Patan Multiple Campus' }, address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' }, knowsAbout: ['.NET', 'C#', 'ASP.NET Core', 'Microservices', 'REST APIs', 'React', 'Angular', 'Azure', 'AWS', 'AI engineering'], sameAs: links.map(l => l[1]) };
 const ld = g => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c')}</script>`;
 const site = { '@type': 'WebSite', '@id': U + '/#site', url: U + '/', name: 'dotnetdweeb', alternateName: ['Prabesh Basnet - dotnetdweeb', 'The Dweeb Desk'], inLanguage: 'en', author: { '@id': U + '/#prabesh' } };
 save('portfolio.html', `<!DOCTYPE html>
@@ -45,12 +45,12 @@ ${ld([{ '@type': 'ProfilePage', '@id': U + '/portfolio', url: U + '/portfolio', 
 </header>
 <main>
 <section class="top">
-  <img src="${S.me.photo}" alt="Prabesh Basnet, .NET developer" width="220" height="275">
+  <img src="${S.me.photo}" alt="Prabesh Basnet, .NET/AI developer" width="220" height="275">
   <div>
     <h1>Prabesh Basnet</h1>
-    <p class="lead">Full stack .NET developer in Kathmandu, Nepal</p>
+    <p class="lead">Full stack .NET/AI developer in Kathmandu, Nepal</p>
     <p>${e(S.about)}</p>
-    <p>Most of my work is .NET: C# and ASP.NET Core on the server, REST APIs and microservices, with React, Angular or plain JavaScript in front, running on Azure or AWS. I also train AI models on code.</p>
+    <p>Most of my work is .NET: C# and ASP.NET Core on the server, REST APIs and microservices, with React, Angular or plain JavaScript in front, running on Azure or AWS. I also do AI engineering, and train AI models on code.</p>
     <p><a class="go" href="index.html">Explore my desk</a></p>
   </div>
 </section>
@@ -80,7 +80,7 @@ ${S.studies.map(job).join('\n')}
 </section>
 <section id="contact">
   <h2>Contact</h2>
-  <p>Looking for a .NET developer, or just want to say hello? LinkedIn is the quickest way to reach me.</p>
+  <p>Looking for a .NET/AI developer, or just want to say hello? LinkedIn is the quickest way to reach me.</p>
   <p class="links">${links.map(([n, u]) => `<a rel="me" href="${e(u)}">${n}</a>`).join(' ')}</p>
 </section>
 </main>
@@ -92,9 +92,9 @@ const own = [
   ['Heroes', [['Batman, Superman, The Flash and the Bat-Signal', 'DC'], ["Captain America, Spider-Man and Thor's hammer", 'Marvel']]],
   ['Anime, manga and manhwa', [['One Piece', 'Eiichiro Oda, Shueisha and Toei Animation'], ['Naruto', 'Masashi Kishimoto and Shueisha'], ['Bleach', 'Tite Kubo and Shueisha'], ['Haikyu!!', 'Haruichi Furudate and Shueisha'], [S.manhwas.join(', '), 'their authors, artists and publishers']]],
   ['Books and films', [['Harry Potter', 'J.K. Rowling and Warner Bros.'], ['The Lord of the Rings', 'the Tolkien Estate, Middle-earth Enterprises and Warner Bros.']]],
-  ['Games', [['Dota 2 and the Aegis of Champions', 'Valve'], ['PlayStation', 'Sony Interactive Entertainment'], ['Nintendo Switch', 'Nintendo']]],
+  ['Games', [['Dota 2 and the Aegis of Champions', 'Valve'], ['PlayStation', 'Sony Interactive Entertainment'], ['Nintendo Switch', 'Nintendo'], ['The VCG name and logo on my shirt', 'VirtualChamps Global']]],
   ['Football', [['World Cup trophy', 'FIFA'], ['Argentina shirt', 'the Argentine Football Association and its kit maker'], ['Lionel Messi', 'drawn as a fan. He has nothing to do with this site.'], ['The picture of Messi kissing the cup', "my pixel recreation of a press photo from the final, 18 December 2022. The original photo belongs to its photographer. I don't know their name yet, so if it is yours, tell me and I'll add it here."]]],
-  ['TV shows', [["The cartoons and sitcoms on the shelves", 'their creators, studios and networks. The covers are my own versions, not the official ones.']]],
+  ['TV shows', [["Avatar: The Last Airbender", 'Michael Dante DiMartino, Bryan Konietzko and Nickelodeon. The wind dancer is my own original figure and a nod to the show.'], ["The cartoons and sitcoms on the shelves", 'their creators, studios and networks. The covers are my own versions, not the official ones.']]],
 ];
 save('credits.html', `<!DOCTYPE html>
 <html lang="en">
@@ -124,7 +124,14 @@ ${own.map(([g, L]) => `    <div><dt>${e(g)}</dt><dd>${L.map(([a, b]) => `<p><b>$
 </section>
 <section>
   <h2>Made for this site</h2>
-  <p>The room, the desk, Chopper, the wind dancer and the music are original. The pixel font is <a href="departure-mono-LICENSE.txt">Departure Mono by Helena Zhang</a>, under the SIL Open Font License.</p>
+  <p>The toys, plushies and pictures in the batcave are photos of my own collection, from my real room in Kathmandu. The characters belong to their owners: DC, Marvel, Eiichiro Oda and Shueisha (One Piece), Koyoharu Gotouge and Shueisha (Demon Slayer), Haruichi Furudate and Shueisha (Haikyu!!), Tadatoshi Fujimaki and Shueisha (Kuroko's Basketball), Tatsuki Fujimoto and Shueisha (Chainsaw Man), The Pokémon Company, Paramount (Teenage Mutant Ninja Turtles), Universal and Illumination (Minions), and Matt Furie (Pepe the Frog).</p>
+  <p>The comic page bat, the framed Flash drawing and the small gold cup. Credits: ASK</p>
+  <p>The room, the desk, Chopper, the wind dancer and the music are original. The pixel font is <a href="departure-mono-LICENSE.txt">Departure Mono by Helena Zhang</a>, and the blackletter on the scoreboard is <a href="batcave/jacquard-24-LICENSE.txt">Jacquard 24 by the Soft Type Project</a>, both under the SIL Open Font License. The <a href="batcave/index.html">batcave</a> runs on <a href="batcave/vendor/three-LICENSE.txt">three.js</a>, under the MIT License. The cave rock texture is <a href="https://polyhaven.com/a/rock_face_03">rock_face_03 from Poly Haven</a> (CC0).</p>
+</section>
+<section>
+  <h2>Pictures by other people in the batcave</h2>
+  ${fs.readFileSync(__dirname + '/batcave-pictures.html', 'utf8').replace(/h2>/g, 'h3>').trim()}
+  <p>Sizes were reduced to fit the frames and the screen. Pictures marked ND are shown whole and unchanged.</p>
 </section>
 <section>
   <h2>Own something here?</h2>
@@ -138,4 +145,4 @@ ${own.map(([g, L]) => `    <div><dt>${e(g)}</dt><dd>${L.map(([a, b]) => `<p><b>$
 let h = fs.readFileSync(D + 'index.html', 'utf8');
 h = h.replace(/<script type="application\/ld\+json">.*?<\/script>/s, () => ld([{ ...site }, person]));
 save('index.html', h);
-save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/portfolio', '/credits'].map(p => `  <url><loc>${U}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/portfolio', '/credits', '/batcave/'].map(p => `  <url><loc>${U}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);

@@ -1,6 +1,6 @@
 // The references, drawn one at a time from pictures Prabesh sent. All pixels are placed here.
-// Only the frame. app.js lays the two pictures on top: shots/messi.png, recreated from a photo, and shots/shirt.png.
-REAL.messi = (k, X, Y) => {
+// Only the frame, for the two pieces on the top wall. app.js lays the pictures on top: messi.png and shirt.png on the right, champ.png and kaizoku.png on the left.
+REAL.trophyFrame = (k, X, Y, plate) => {
   const w = 190, h = 118, c = document.createElement('canvas'); c.width = w; c.height = h; const g = kit(c.getContext('2d')), { px } = g;
   k.box(X, Y, w + 16, h + 16, '#8a6428', '#d8ad55', '#4d3413'); k.box(X + 3, Y + 3, w + 10, h + 10, '#5e4218', '#a37a34', '#c99b45'); k.px(X + 6, Y + 6, w + 4, h + 4, '#0b0d16');
   // one night, one stadium, right across the picture
@@ -9,7 +9,7 @@ REAL.messi = (k, X, Y) => {
   px(91, 0, 7, h, P.k); px(92, 0, 5, h, '#8a6428'); px(92, 0, 1, h, '#d8ad55'); px(94, 0, 1, h, '#5e4218'); px(96, 0, 1, h, '#4d3413');
   k.ctx.drawImage(c, X + 8, Y + 8);
   for (let i = 0; i < 26; i++) { k.px(X + 9 + i, Y + 35 - i, 2, 1, 'rgba(255,255,255,.09)'); k.px(X + 176 + i, Y + 120 - i, 2, 1, 'rgba(255,255,255,.08)'); }
-  k.box(X + 28, Y + h + 6, 50, 9, '#e4b23f', '#ffe39a', '#8a6420'); k.tiny('LUSAIL 2022', X + 32, Y + h + 8, '#4a3210');
+  k.box(X + 28, Y + h + 6, 50, 9, '#e4b23f', '#ffe39a', '#8a6420'); k.tiny(plate, X + 32 + (11 - plate.length) * 2, Y + h + 8, '#4a3210');
 };
 
 // the aegis, redrawn from the reference photo. 54 x 52 plus a stand; X is its left edge, Y the shelf top.

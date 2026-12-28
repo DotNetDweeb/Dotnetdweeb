@@ -1,7 +1,7 @@
 // The desk, drawn in code at low resolution. No image files.
 // World coordinates: the main view is 0..640 by 0..360. Extra wall and floor
 // surround it so tall phones and wide monitors never run out of room.
-const WORLD = { x: -80, y: -250, w: 800, h: 720 };
+const WORLD = { x: -80, y: -250, w: 934, h: 790 };
 
 const P = {
   k: '#17191f', wall: '#5b8279', wall2: '#557a72', rail: '#7a9a8c', wains: '#3f625e', wains2: '#385853',
@@ -90,10 +90,10 @@ function drawWall(ctx) {
   // wall: wide painted stripes, picture rail, panelling
   px(X0, WORLD.y, WORLD.w, 500, P.wall);
   for (let x = X0; x < X1; x += 20) px(x, WORLD.y, 10, 500, P.wall2);
-  for (let i = 0; i < 340; i++) { const x = X0 + (i * 211) % 800, y = WORLD.y + (i * 97) % 410; px(x, y, 2 + i % 3, 1, i % 2 ? '#628a80' : '#527268'); }
+  for (let i = 0; i < 390; i++) { const x = X0 + (i * 211) % 934, y = WORLD.y + (i * 97) % 410; px(x, y, 2 + i % 3, 1, i % 2 ? '#628a80' : '#527268'); }
   px(X0, 168, WORLD.w, 70, P.wains); px(X0, 164, WORLD.w, 4, P.rail); px(X0, 168, WORLD.w, 1, P.k);
   for (let x = X0; x < X1; x += 40) { px(x, 169, 1, 66, P.wains2); px(x + 1, 169, 1, 66, '#4a706b'); }
-  px(170, -178, 9, 9, P.k); px(171, -177, 7, 7, P.metalD); // the shield's hook
+  px(316, -177, 9, 9, P.k); px(317, -176, 7, 7, P.metalD); // the shield's hook
   px(X0, -104, WORLD.w, 3, P.rail); px(X0, -101, WORLD.w, 1, '#456761');
 
 }
@@ -105,20 +105,17 @@ function drawRoom(ctx, SITE) {
 
   // prayer flags
   const fc = ['#3f6fb5', '#eae6d8', '#c8443a', '#4f8b4a', '#e3b13e'];
-  for (const [a, b, sag, y0] of [[-80, 330, 16, -100], [330, 720, 15, -100]]) {
+  for (const [a, b, sag, y0] of [[-80, 320, 16, -100], [320, 720, 16, -100], [720, 1120, 16, -100]]) {
     let last = null;
-    for (let x = a; x <= b; x++) { const t = (x - a) / (b - a), y = Math.round(y0 + sag * 4 * t * (1 - t)); px(x, y, 1, 1, '#d9cba4'); last = y; if ((x - a) % 17 === 4) { const c = fc[Math.floor((x - a) / 17) % 5]; const n = 8 + (x * 7 % 3); px(x, y + 1, 12, n, c); px(x + 9, y + 1, 1, n, 'rgba(0,0,0,.18)'); px(x + 2, y + 4, 6, 1, 'rgba(0,0,0,.25)'); px(x + 2, y + 6, 5, 1, 'rgba(0,0,0,.2)'); } }
+    for (let x = a; x <= Math.min(b, X1); x++) { const t = (x - a) / (b - a), y = Math.round(y0 + sag * 4 * t * (1 - t)); px(x, y, 1, 1, '#d9cba4'); last = y; if ((x - a) % 17 === 4) { const c = fc[Math.floor((x - a) / 17) % 5]; const n = 8 + (x * 7 % 3); px(x, y + 1, 12, n, c); px(x + 9, y + 1, 1, n, 'rgba(0,0,0,.18)'); px(x + 2, y + 4, 6, 1, 'rgba(0,0,0,.25)'); px(x + 2, y + 6, 5, 1, 'rgba(0,0,0,.2)'); } }
   }
 
   // window frame (the view itself is animated separately)
   box(20, 24, 132, 128, P.woodL, '#e4a86c', P.woodD); box(26, 30, 120, 116, P.woodD); px(27, 31, 118, 114, '#0d1420');
   box(14, 150, 144, 7, P.woodL, '#e4a86c', P.woodD); px(18, 157, 136, 2, '#304c49');
   // cape on a hook, far left; tall plant, far right
-  px(-44, 40, 6, 3, P.metalL); poly([[-52, 48], [-41, 42], [-30, 48], [-22, 130], [-34, 124], [-42, 132], [-52, 124], [-62, 130]], P.k); poly([[-51, 49], [-41, 44], [-31, 49], [-24, 127], [-34, 121], [-42, 129], [-52, 121], [-60, 127]], P.red);
-  for (const x of [-52, -44, -35]) line(x + 6, 54, x, 120, P.redD);
   for (const [a, b, c] of [[650, 110, 1], [668, 92, 0], [688, 104, 1], [706, 128, 0], [640, 146, 0], [712, 158, 1]]) { line(676, 236, a, b, P.greenD, 2); ell(a, b, 9, 5, P.k); ell(a, b, 8, 4, c ? P.green : P.greenD); line(a - 6, b + 1, a + 6, b - 1, '#79ad63'); }
 
-  REAL.krypton(k, -42, 78);
 
   // wanted poster
   box(160, 96, 30, 44, P.paper, null, '#c3ab74', '#5a4426'); tiny('WANTED', 164, 99, '#4b2f1c'); px(164, 106, 22, 19, '#b9c3b0');
@@ -135,17 +132,16 @@ function drawRoom(ctx, SITE) {
   // television
   line(300, -58, 288, -74, P.metalL); line(302, -58, 316, -76, P.metalL); box(276, -60, 56, 42, P.brownL, '#b9784c', P.brown); box(280, -56, 38, 33, P.k); px(281, -55, 36, 31, '#22303a'); ell(325, -50, 3, 3, P.k); ell(325, -50, 2, 2, P.gold); ell(325, -41, 3, 3, P.k); ell(325, -41, 2, 2, P.metalL); for (let y = -34; y < -23; y += 3) px(322, y, 7, 1, P.k);
   REAL.aegis2(k, 350, -18); REAL.dancer(k, 409, -74);
-  REAL.ship(k); REAL.covers(k, 556, -18, 1); REAL.messi(k, 324, -240);
+  REAL.covers(k, 556, -18, 1); REAL.trophyFrame(k, -58, -240, 'GENSAN 2026'); REAL.trophyFrame(k, 525, -240, 'LUSAIL 2022'); // the shield hangs between them, its middle at 336, -173, 127 from each
 
   // shelves
   for (const [x, w] of [[158, 162], [360, 144]]) { px(x + 2, 92, w - 2, 3, '#3d5e58'); box(x, 86, w, 6, P.wood, P.woodL, P.woodDD); for (const b of [x + 12, x + w - 16]) { px(b, 92, 4, 7, P.k); px(b + 1, 92, 2, 6, P.metalD); } }
 
-  small(k, [150, 20, 56, 67], q => REAL.batman(q, 155, 87), { sym: 178.5 }); small(k, [278, 46, 44, 41], q => REAL.comics(q), { keep: [286, 314, 76, 83] }); REAL.web(k);
 
+  REAL.web(k); small(k, [442, 38, 36, 49], q => REAL.hollow(q, 445, 87));
   // wall clock case (hands are live)
   ell(340, 52, 13, 13, P.k); ell(340, 52, 12, 12, P.red); ell(340, 52, 10, 10, P.white); for (let i = 0; i < 12; i++) px(340 + Math.sin(i * Math.PI / 6) * 8.4, 52 - Math.cos(i * Math.PI / 6) * 8.4, 1, 1, i % 3 ? '#9b9786' : P.k);
 
-  small(k, [361, 50, 50, 37], q => REAL.hat(q)); small(k, [405, 54, 44, 32], q => REAL.leafband(q, 408, 60)); small(k, [442, 38, 36, 49], q => REAL.hollow(q, 445, 87));
 
   // right wall: a journey map, blade pegs, jersey
   box(520, 18, 102, 66, P.woodD, P.wood, P.woodDD); px(524, 22, 94, 58, P.paper); for (const [x, y, w] of [[526, 24, 12], [590, 70, 24], [528, 74, 14], [604, 26, 11]]) px(x, y, w, 2, '#d3bd85');
@@ -157,12 +153,11 @@ function drawRoom(ctx, SITE) {
   px(536, 98, 3, 4, P.k); px(604, 98, 3, 4, P.k);
   poly([[546, 92], [612, 92], [619, 95], [612, 98], [546, 98]], P.k); poly([[547, 93], [612, 93], [616, 95], [612, 97], [547, 97]], P.metalL); px(547, 95, 64, 1, P.metal); px(547, 93, 62, 1, '#edf1ef');
   poly([[541, 88], [546, 90], [546, 100], [541, 102], [543, 95]], P.k); px(543, 91, 2, 8, P.gold); px(527, 93, 15, 5, P.k); px(528, 94, 14, 3, P.brown); for (let x = 529; x < 541; x += 3) px(x, 94, 1, 3, P.gold); ell(525, 95, 2, 2, P.k); px(524, 94, 3, 3, P.gold);
-  REAL.jersey(k);
 
   // ---------- desk ----------
   px(X0, 236, WORLD.w, 56, P.wood);
   for (const [y, c] of [[237, P.woodL], [250, P.woodD], [268, P.woodD]]) px(X0, y, WORLD.w, 1, c);
-  for (let i = 0; i < 150; i++) { const x = X0 + (i * 137) % 790, y = 239 + (i * 53) % 48; px(x, y, 6 + i * 7 % 22, 1, i % 3 ? '#ad6939' : '#c67f48'); }
+  for (let i = 0; i < 170; i++) { const x = X0 + (i * 137) % 910, y = 239 + (i * 53) % 48; px(x, y, 6 + i * 7 % 22, 1, i % 3 ? '#ad6939' : '#c67f48'); }
   px(X0, 236, WORLD.w, 1, P.k); px(X0, 288, WORLD.w, 7, P.woodL); px(X0, 288, WORLD.w, 1, '#e4a86c'); px(X0, 294, WORLD.w, 1, P.k);
   // under the desk
   px(X0, 295, WORLD.w, 77, '#34524e'); for (let x = X0; x < X1; x += 40) { px(x, 306, 1, 56, '#25403c'); px(x + 1, 306, 1, 56, '#416460'); }
@@ -170,7 +165,7 @@ function drawRoom(ctx, SITE) {
   px(X0, 361, WORLD.w, 11, '#7c573c'); px(X0, 361, WORLD.w, 1, '#a37a55'); px(X0, 363, WORLD.w, 1, '#593b28'); px(X0, 371, WORLD.w, 1, P.k);
   // floorboards get wider towards the front
   const tone = ['#80533a', '#885a3e', '#784d35', '#8e6042', '#7d5038'];
-  for (let y = 372, h = 8, r = 0; y < 470; y += h, h += 2, r++) {
+  for (let y = 372, h = 8, r = 0; y < WORLD.y + WORLD.h; y += h, h += 2, r++) {
     for (let x = X0 - (r * 67 % 110), n = r * 3; x < X1; x += 84 + n * 31 % 50, n++) {
       const w = 84 + n * 31 % 50; px(x, y, w, h, tone[n * 7 % 5]); px(x, y, w, 1, '#a06f4c'); px(x, y, 1, h, '#47291b');
       for (let i = 0; i < 5; i++) px(x + 5 + i * 41 % (w - 26), y + 2 + (i * 5 + n) % Math.max(2, h - 3), 9 + i * 7 % 14, 1, i % 2 ? '#6b432e' : '#946447'); if (n % 3 === 0) px(x + 3, y + (h >> 1), 1, 1, '#3d2418');
@@ -178,7 +173,7 @@ function drawRoom(ctx, SITE) {
     px(X0, y + h - 1, WORLD.w, 1, '#47291b');
   }
   px(X0, 372, WORLD.w, 5, 'rgba(12,10,16,.4)'); px(X0, 377, WORLD.w, 4, 'rgba(12,10,16,.2)');
-  REAL.rug(k);
+  REAL.rug(k); CAVE.wall(k);
   for (const [x, w] of [[4, 196], [440, 196]]) {
     box(x, 295, w, 82, P.woodD, P.wood, P.woodDD);
     for (const [i, y] of [300, 338].entries()) { box(x + 8, y, w - 16, 34, P.wood, P.woodL, P.woodDD); box(x + w / 2 - 22, y + 20, 44, 5, P.metalL, '#eef1ee', P.metal); const L = x < 100 ? ['BIN', 'OBJ'] : ['SNACKS', 'CABLES']; box(x + w / 2 - 16, y + 6, 32, 10, P.cream, null, '#c9b88c'); tiny(L[i], x + w / 2 - L[i].length * 2 + 1, y + 9, P.brown); }
@@ -198,7 +193,6 @@ function drawRoom(ctx, SITE) {
 
   REAL.me(k);
   // mug
-  box(108, 240, 18, 20, P.white, '#fff', '#c9c5b6'); px(126, 244, 5, 2, P.k); px(130, 245, 2, 9, P.k); px(126, 253, 5, 2, P.k); px(126, 246, 3, 1, P.white); px(110, 241, 14, 2, '#4b2b1b'); px(112, 248, 2, 6, P.redD); px(114, 250, 7, 2, P.redD); tiny('C', 113, 248, P.redD); px(112, 248, 11, 7, P.white); tiny('C', 111, 249, P.redD); for (const [x, y] of [[117, 249], [120, 249], [117, 253], [120, 253]]) px(x, y, 1, 1, P.redD); px(116, 250, 6, 1, P.redD); px(116, 252, 6, 1, P.redD);
 
   // lamp
   ell(203, 240, 17, 4, P.k); ell(203, 239, 16, 3, P.red); px(192, 238, 14, 1, P.redL); line(202, 237, 186, 196, P.k, 4); line(203, 237, 187, 196, P.metalL, 2); line(186, 196, 206, 160, P.k, 4); line(187, 196, 207, 160, P.metalL, 2); ell(188, 197, 4, 4, P.k); ell(188, 197, 3, 3, P.red);
@@ -213,11 +207,13 @@ function drawRoom(ctx, SITE) {
   // monitor
   px(306, 214, 28, 24, P.k); px(308, 214, 24, 22, P.black2); px(310, 214, 3, 22, P.greyD); ell(320, 239, 34, 4, P.k); ell(320, 238, 33, 3, P.black2); px(294, 237, 40, 1, P.greyD);
   box(234, 108, 172, 108, P.black2, P.greyD, P.black); px(239, 112, 162, 96, '#0a0c12'); px(316, 211, 8, 2, P.greyD);
-  // notes stuck to the bezel
-  px(396, 196, 16, 15, P.yel); px(396, 209, 16, 2, P.yelD); tiny('FIX', 399, 199, P.brown); px(399, 206, 9, 1, P.brown); px(228, 188, 15, 14, '#ec8f86'); tiny('NO', 231, 191, P.redD); px(231, 198, 9, 1, P.redD);
+  // notes stuck to the frame under the screen, hanging clear of the picture
+  for (const [x, y, w, c, top, low, ink, a, b] of [[243, 210, 33, '#ec8f86', '#f7aca3', '#c9665d', P.redD, 'WALK', 'CHOPPER'], [372, 209, 21, P.yel, '#ffe07a', P.yelD, P.brown, 'FIX', 'BUGS']]) {
+    px(x + 1, y + 2, w, 19, 'rgba(10,16,20,.35)'); px(x, y, w, 19, c); px(x, y, w, 3, top); px(x, y + 18, w - 3, 1, low); px(x + w - 3, y + 16, 3, 3, low); px(x + w - 3, y + 16, 2, 2, top); // the glued strip, and a corner that has started to curl
+    tiny(a, x + 3, y + 4, ink); tiny(b, x + 3, y + 10, ink);
+  }
 
   // duck on the monitor
-  ell(383, 103, 8, 5, P.k); ell(383, 103, 7, 4, P.yel); ell(378, 96, 5, 5, P.k); ell(378, 96, 4, 4, P.yel); px(371, 97, 4, 2, P.org); px(376, 95, 1, 2, P.k); ell(385, 102, 3, 2, P.yelD); px(389, 99, 2, 2, P.yel);
 
   // keyboard, mat, mouse
   box(248, 250, 160, 34, '#2a3550', '#3b4a6e', '#1d2538'); px(251, 280, 154, 1, P.red);
@@ -226,8 +222,7 @@ function drawRoom(ctx, SITE) {
   ell(388, 266, 7, 9, P.k); ell(388, 266, 6, 8, P.black2); px(388, 259, 1, 6, P.red); px(384, 260, 3, 3, P.greyD); line(388, 257, 394, 240, P.k);
 
   // headphones on a stand
-  box(417, 244, 24, 4, P.woodD, P.woodL); px(427, 208, 4, 37, P.k); px(428, 209, 2, 35, P.metalL); for (let a = 0; a <= 32; a++) { const t = Math.PI * a / 32; px(428 - Math.cos(t) * 14, 220 - Math.sin(t) * 15, 3, 3, P.k); } for (let a = 0; a <= 32; a++) { const t = Math.PI * a / 32; px(429 - Math.cos(t) * 14, 221 - Math.sin(t) * 15, 1, 1, P.red); }
-  box(411, 219, 9, 18, P.black2, P.greyD); box(439, 219, 9, 18, P.black2, P.greyD); px(413, 224, 3, 8, P.red); px(443, 224, 3, 8, P.red);
+  box(417, 244, 24, 4, P.woodD, P.woodL); px(427, 208, 4, 37, P.k); px(428, 209, 2, 35, P.metalL);
 
   // the ring on its stand
   box(465, 243, 18, 6, P.black2, P.greyD); px(473, 236, 2, 8, P.metalD);
@@ -236,8 +231,6 @@ function drawRoom(ctx, SITE) {
   // stapler
   poly([[22, 279], [24, 269], [54, 265], [58, 271], [58, 280], [22, 283]], P.k); poly([[24, 275], [25, 270], [54, 266], [56, 271], [56, 273]], P.red); px(25, 279, 31, 2, P.metalL); px(26, 271, 20, 1, P.redL);
   // gamepad
-  poly([[448, 262], [456, 259], [478, 259], [486, 262], [491, 278], [486, 283], [478, 276], [456, 276], [448, 283], [443, 278]], P.k); poly([[449, 263], [457, 260], [477, 260], [485, 263], [489, 278], [486, 281], [478, 274], [456, 274], [448, 281], [445, 278]], P.white); poly([[458, 267], [476, 267], [479, 274], [455, 274]], P.black2);
-  px(461, 261, 12, 5, '#d5dbe2'); px(461, 261, 12, 1, '#7fb4e8'); px(451, 266, 5, 1, P.greyD); px(453, 264, 1, 5, P.greyD); for (const [x, y, c] of [[481, 264, '#4f8b7a'], [483, 266, P.red], [481, 268, P.blueL], [479, 266, '#c97fa8']]) px(x, y, 1, 1, c); ell(460, 270, 2, 2, P.k); ell(473, 270, 2, 2, P.k); px(459, 269, 1, 1, P.greyD); px(472, 269, 1, 1, P.greyD);
   // paperwork
   poly([[508, 262], [558, 259], [562, 281], [512, 285]], P.k); poly([[509, 263], [557, 260], [560, 280], [513, 283]], P.white); for (let i = 0; i < 4; i++) line(515, 268 + i * 4, 545 - i * 4, 266 + i * 4, '#a9a696'); box(540, 268, 15, 9, P.white, null, null, P.red); tiny('OK', 544, 270, P.red); line(566, 282, 584, 264, P.k, 2); line(567, 281, 583, 265, P.blueL); 
 
@@ -245,8 +238,6 @@ function drawRoom(ctx, SITE) {
   box(494, 128, 70, 122, P.black, P.greyD, '#14161d'); px(497, 124, 64, 5, P.k); for (let x = 500; x < 558; x += 4) px(x, 125, 2, 3, P.greyD); px(498, 250, 10, 3, P.k); px(550, 250, 10, 3, P.k); box(498, 133, 62, 112, '#0e1016', '#2b3040', '#0a0b0f'); px(500, 135, 1, 108, '#3a4053');
 
   // handheld
-  poly([[606, 266], [660, 264], [662, 284], [606, 286]], P.k); poly([[607, 267], [616, 267], [616, 285], [607, 285]], '#38a9c4'); poly([[651, 265], [659, 265], [661, 283], [651, 284]], '#e2574c'); px(617, 267, 33, 17, P.black2); px(619, 268, 29, 14, '#6fb7d8'); px(619, 277, 29, 5, '#5c9a56'); ell(626, 278, 4, 3, '#7fbf6a'); ell(641, 279, 6, 3, '#7fbf6a'); px(632, 273, 3, 5, '#e8c25a'); px(633, 271, 1, 2, P.red); ell(643, 271, 2, 2, '#fff3c4');
-  ell(611, 272, 2, 2, P.k); px(611, 278, 1, 3, P.k); px(610, 279, 3, 1, P.k); ell(656, 278, 2, 2, P.k); for (const [x, y] of [[656, 269], [654, 271], [658, 271], [656, 273]]) px(x, y, 1, 1, P.white);
 
   // Potter pile: spell books, scarf, glasses, wand
   for (const [i, c] of ['#7a2a2e', '#2f5a45', '#30406e'].entries()) { const y = 242 - i * 10, x = 572 + (i * 5 % 7); box(x, y, 54 - i * 3, 11, c, 'rgba(255,255,255,.2)', 'rgba(0,0,0,.3)'); px(x + 5, y + 2, 1, 7, P.gold); px(x + 48 - i * 3, y + 2, 1, 7, P.gold); px(x + 16, y + 5, 18, 1, P.gold); }
@@ -280,12 +271,44 @@ function castShadows(wall, things) { // things drop a soft two-step shadow on th
     if (m < 1) { w[i] *= m; w[i + 1] *= m; w[i + 2] *= m + (1 - m) * .25; }
   }
 }
+// LED strips behind the favourites. They come on when the lamp goes off: a thin tube round the edge, a soft wash on the wall, and some light on the piece itself.
+// shape: a circle [x, y, r], a frame [x, y, w, h], or nothing: then the outline of whatever stands inside `r` is used
+const LEDS = [
+  { c: [90, 180, 255], ring: [336, -172, 62.5], r: [273, -235, 126, 126], wide: 30, fill: [336, -172, 128, 1.05, [1, 1.02, 1.08]] },
+  { c: [255, 128, 44], r: [-58, -240, 206, 134], frame: 1, wide: 24, fill: [45, -174, 175, .5, [1, .84, .62]] },
+  { c: [255, 128, 44], r: [525, -240, 206, 134], frame: 1, wide: 24, fill: [628, -174, 175, .5, [1, .84, .62]] },
+  { c: [255, 206, 70], r: [157, 30, 43, 56], fill: [178, 58, 46, .95, [1, .95, .8]] },
+  { c: [255, 78, 48], r: [241, 45, 39, 41], fill: [261, 66, 42, .95, [1, .88, .78]] },
+  { c: [190, 110, 255], r: [443, 42, 31, 44], fill: [459, 64, 40, .8, [.95, .86, 1.05]] },
+  { c: [255, 150, 60], r: [348, -76, 58, 57], fill: [377, -46, 52, .85, [1, .9, .72]] },
+  { c: [80, 230, 220], r: [408, -74, 53, 55], fill: [434, -46, 50, .85, [.86, 1, 1]] },
+  { fill: [450, 122, 40, .75, [1, .8, .78]] },
+  { c: [255, 84, 84], r: [464, -92, 67, 73], skip: (x, y) => y < -74 && (y < -79 ? x < 497 || x > 508 : x < 484 || x > 516), fill: [497, -54, 56, .85, [1, .9, .82]] },
+];
+function lightStrips(img, flat, things, ox = WORLD.x, oy = WORLD.y) { // things: the drawing with only the pieces on it
+  const d = img.data, W = img.width, H = img.height;
+  for (const { c, r, ring, frame, skip, wide: R = 13 } of LEDS) {
+    if (!c) continue;
+    const x0 = Math.max(0, r[0] - ox - R), y0 = Math.max(0, r[1] - oy - R), x1 = Math.min(W, r[0] - ox + r[2] + R), y1 = Math.min(H, r[1] - oy + r[3] + R), w = x1 - x0, h = y1 - y0, D = new Float32Array(w * h).fill(99);
+    const inside = (x, y) => ring ? Math.hypot(x + .5 - ring[0], y + .5 - ring[1]) < ring[2] : x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3] && !(skip && skip(x, y)) && (frame || things[((y - oy) * W + x - ox) * 4 + 3] > 120);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x + x0 + ox, y + y0 + oy)) D[y * w + x] = 0;
+    const near = (i, j, v) => { if (D[j] + v < D[i]) D[i] = D[j] + v; }; // how far each point is from the piece
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x) near(i, i - 1, 1); if (y) { near(i, i - w, 1); if (x) near(i, i - w - 1, 1.41); if (x < w - 1) near(i, i - w + 1, 1.41); } }
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (x < w - 1) near(i, i + 1, 1); if (y < h - 1) { near(i, i + w, 1); if (x < w - 1) near(i, i + w + 1, 1.41); if (x) near(i, i + w - 1, 1.41); } }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const v = D[y * w + x]; if (!v || v > R) continue; const i = ((y + y0) * W + x + x0) * 4, wall = things[i + 3] < 120;
+      if (v < 1.2 && wall) { for (let k = 0; k < 3; k++) d[i + k] = c[k] * .72 + 255 * .28; continue; }
+      const b = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16, q = Math.floor((1 - v / R) ** 2 * 9 + b) / 9 * (wall ? 1 : .45), m = (flat[i] + flat[i + 1] + flat[i + 2]) / 3; for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] + (m * .75 + flat[i + k] * .25 + 34) * c[k] / 255 * q);
+    }
+  }
+}
+const CAVE_LIGHT = [[722, 278, 92, .75, [1, .66, .32]], [806, 330, 74, .7, [.35, 1, 1]], [770, 300, 170, .3, [.9, .9, 1]]]; // the lantern beside the cave, the glow inside it
 function lightRoom(img, lampOn, ox = WORLD.x, oy = WORLD.y, rig = [1, .5, .4]) {
   const d = img.data, W = img.width, H = img.height, N = 15;
   const amb = lampOn ? [.66, .68, .76] : [.17, .22, .34];
   const lights = lampOn
-    ? [[222, 214, 310, 1.05, [1, .78, .48]], [320, 170, 170, .28, [.6, .85, 1]], [530, 180, 130, .42, rig], [300, -90, 420, .42, [1, .86, .66]], [600, 230, 170, .22, [1, .75, .5]]]
-    : [[320, 180, 210, .75, [.55, .82, 1]], [84, 110, 150, .5, [.6, .72, 1]], [530, 185, 150, .7, rig]];
+    ? [[222, 214, 310, 1.05, [1, .78, .48]], [320, 170, 170, .28, [.6, .85, 1]], [530, 180, 130, .42, rig], [300, -90, 420, .42, [1, .86, .66]], [600, 230, 170, .22, [1, .75, .5]], ...CAVE_LIGHT]
+    : [[320, 180, 210, .75, [.55, .82, 1]], [84, 110, 150, .5, [.6, .72, 1]], [530, 185, 150, .7, rig], ...LEDS.map(l => l.fill), ...CAVE_LIGHT];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4; if (!d[i + 3]) continue; const wx = x + ox, wy = y + oy, b = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
     let r = amb[0], g = amb[1], bl = amb[2];
@@ -304,7 +327,7 @@ function drawView(k, w, h, signal, t) {
   const { px, ell, poly } = k;
   ['#141c33', '#18233f', '#1e2d4d', '#27395b', '#33496a'].forEach((c, i) => px(0, Math.round(h * .13 * i), w, h, c));
   for (let i = 0; i < 34; i++) if ((i + t) % 9) px((i * 47) % w, (i * 29) % (h * .5), 1, 1, i % 4 ? '#7f93b8' : '#e8ecdf');
-  ell(Math.round(w * .84), 16, 7, 7, '#efe9d2'); ell(Math.round(w * .84) + 3, 14, 5, 5, '#1b2844');
+  const my = h > w * 1.1 && !signal ? Math.round(h * .27) : 16; ell(Math.round(w * .84), my, 7, 7, '#efe9d2'); ell(Math.round(w * .84) + 3, my - 2, 5, 5, my > 16 ? '#1e2d4d' : '#1b2844');
   const pk = (pts, c, s) => { poly([[0, h], ...pts, [w, h]], c); if (s) pts.forEach((p, i) => { if (i % 2) { const q = Math.min(13, h * .13); poly([[p[0], p[1]], [p[0] + q * .8, p[1] + q], [p[0] + q * .2, p[1] + q * .7], [p[0] - q * .2, p[1] + q * 1.1], [p[0] - q * .75, p[1] + q]], s); } }); };
   pk([[0, h * .6], [w * .14, h * .42], [w * .26, h * .58], [w * .44, h * .3], [w * .6, h * .56], [w * .74, h * .4], [w, h * .62]].map((p, i) => p), '#43597c', '#c9d5e2');
   if (signal) {
@@ -334,9 +357,22 @@ function small(k, [X, Y, W, H], draw, { sym, foot = Y + H, top, by = .125, keep 
 }
 
 /* ---------- things that can leave their place, lit like the rest ---------- */
-const LOOSE = {
-  shade: { x: 117, y: -230, w: 128, h: 128, draw: k => k.ell(181, -166, 62, 62, 'rgba(14,28,30,.36)') },
-  disc: { x: 111, y: -237, w: 126, h: 126, draw: k => REAL.starShield(k, 174, -174, 61) },
+const LOOSE = { // things that can move. `cast` ones still drop their shadow on the wall
+  cape: { cast: true, x: -66, y: 36, w: 50, h: 100, draw: ({ px, poly, line, ...k }) => { px(-44, 40, 6, 3, P.metalL); poly([[-52, 48], [-41, 42], [-30, 48], [-22, 130], [-34, 124], [-42, 132], [-52, 124], [-62, 130]], P.k); poly([[-51, 49], [-41, 44], [-31, 49], [-24, 127], [-34, 121], [-42, 129], [-52, 121], [-60, 127]], P.red); for (const x of [-52, -44, -35]) line(x + 6, 54, x, 120, P.redD); REAL.krypton({ ...k, px, poly, line }, -42, 78); } },
+  batman: { cast: true, x: 150, y: 20, w: 56, h: 67, draw: k => small(k, [150, 20, 56, 67], q => REAL.batman(q, 155, 87), { sym: 178.5 }) },
+  comics: { cast: true, x: 278, y: 46, w: 44, h: 41, draw: k => small(k, [278, 46, 44, 41], q => REAL.comics(q), { keep: [286, 314, 76, 83] }) },
+  hat: { cast: true, x: 361, y: 50, w: 50, h: 37, draw: k => small(k, [361, 50, 50, 37], q => REAL.hat(q)) },
+  band: { cast: true, x: 405, y: 54, w: 44, h: 32, draw: k => small(k, [405, 54, 44, 32], q => REAL.leafband(q, 408, 60)) },
+  ship: { cast: true, x: 460, y: -96, w: 76, h: 78, draw: k => REAL.ship(k) },
+  jersey: { cast: true, x: 570, y: 98, w: 60, h: 66, draw: k => REAL.jersey(k) },
+  duck: { cast: true, x: 368, y: 88, w: 28, h: 21, draw: ({ ell, px }) => { ell(383, 103, 8, 5, P.k); ell(383, 103, 7, 4, P.yel); ell(378, 96, 5, 5, P.k); ell(378, 96, 4, 4, P.yel); px(371, 97, 4, 2, P.org); px(376, 95, 1, 2, P.k); ell(385, 102, 3, 2, P.yelD); px(389, 99, 2, 2, P.yel); } },
+  phones: { cast: true, x: 408, y: 202, w: 44, h: 38, draw: ({ px, box }) => { for (let a = 0; a <= 32; a++) { const t = Math.PI * a / 32; px(428 - Math.cos(t) * 14, 220 - Math.sin(t) * 15, 3, 3, P.k); } for (let a = 0; a <= 32; a++) { const t = Math.PI * a / 32; px(429 - Math.cos(t) * 14, 221 - Math.sin(t) * 15, 1, 1, P.red); } box(411, 219, 9, 18, P.black2, P.greyD); box(439, 219, 9, 18, P.black2, P.greyD); px(413, 224, 3, 8, P.red); px(443, 224, 3, 8, P.red); } },
+  mug: { x: 104, y: 237, w: 32, h: 26, draw: ({ px, box, tiny }) => { box(108, 240, 18, 20, P.white, '#fff', '#c9c5b6'); px(126, 244, 5, 2, P.k); px(130, 245, 2, 9, P.k); px(126, 253, 5, 2, P.k); px(126, 246, 3, 1, P.white); px(110, 241, 14, 2, '#4b2b1b'); px(112, 248, 2, 6, P.redD); px(114, 250, 7, 2, P.redD); tiny('C', 113, 248, P.redD); px(112, 248, 11, 7, P.white); tiny('C', 111, 249, P.redD); for (const [x, y] of [[117, 249], [120, 249], [117, 253], [120, 253]]) px(x, y, 1, 1, P.redD); px(116, 250, 6, 1, P.redD); px(116, 252, 6, 1, P.redD); } },
+  pad: { x: 440, y: 256, w: 54, h: 30, draw: ({ px, ell, poly }) => { poly([[448, 262], [456, 259], [478, 259], [486, 262], [491, 278], [486, 283], [478, 276], [456, 276], [448, 283], [443, 278]], P.k); poly([[449, 263], [457, 260], [477, 260], [485, 263], [489, 278], [486, 281], [478, 274], [456, 274], [448, 281], [445, 278]], P.white); poly([[458, 267], [476, 267], [479, 274], [455, 274]], P.black2); px(461, 261, 12, 5, '#d5dbe2'); px(461, 261, 12, 1, '#7fb4e8'); px(451, 266, 5, 1, P.greyD); px(453, 264, 1, 5, P.greyD); for (const [x, y, c] of [[481, 264, '#4f8b7a'], [483, 266, P.red], [481, 268, P.blueL], [479, 266, '#c97fa8']]) px(x, y, 1, 1, c); ell(460, 270, 2, 2, P.k); ell(473, 270, 2, 2, P.k); px(459, 269, 1, 1, P.greyD); px(472, 269, 1, 1, P.greyD); } },
+  handheld: { x: 603, y: 261, w: 62, h: 29, draw: ({ px, ell, poly }) => { poly([[606, 266], [660, 264], [662, 284], [606, 286]], P.k); poly([[607, 267], [616, 267], [616, 285], [607, 285]], '#38a9c4'); poly([[651, 265], [659, 265], [661, 283], [651, 284]], '#e2574c'); px(617, 267, 33, 17, P.black2); px(619, 268, 29, 14, '#6fb7d8'); px(619, 277, 29, 5, '#5c9a56'); ell(626, 278, 4, 3, '#7fbf6a'); ell(641, 279, 6, 3, '#7fbf6a'); px(632, 273, 3, 5, '#e8c25a'); px(633, 271, 1, 2, P.red); ell(643, 271, 2, 2, '#fff3c4'); ell(611, 272, 2, 2, P.k); px(611, 278, 1, 3, P.k); px(610, 279, 3, 1, P.k); ell(656, 278, 2, 2, P.k); for (const [x, y] of [[656, 269], [654, 271], [658, 271], [656, 273]]) px(x, y, 1, 1, P.white); } },
+  toy: { x: 419, y: 272, w: 13, h: 13, draw: ({ ell, px }) => { ell(425, 278, 5, 5, P.k); ell(425, 278, 4, 4, '#c9d94a'); px(422, 275, 3, 1, '#e9f28a'); px(422, 281, 6, 1, '#93a52c'); px(421, 278, 2, 1, '#fbfaf0'); px(423, 279, 2, 1, '#fbfaf0'); px(425, 278, 2, 1, '#fbfaf0'); px(427, 277, 2, 1, '#fbfaf0'); } },
+  shade: { x: 263, y: -229, w: 128, h: 128, draw: k => k.ell(327, -165, 62, 62, 'rgba(14,28,30,.36)') },
+  disc: { x: 273, y: -236, w: 126, h: 126, draw: k => REAL.starShield(k, 336, -173, 61) },
   hammer: { x: 200, y: 40, w: 38, h: 47, draw: k => small(k, [200, 40, 38, 47], q => REAL.hammer(q, 200, 86)) },
   flash: { x: 242, y: 45, w: 38, h: 41, draw: k => small(k, [242, 45, 38, 41], q => REAL.flash(q, 242, 45)) },
   ball: { x: 473, y: 62, w: 25, h: 25, draw: k => small(k, [473, 62, 25, 25], q => REAL.volley(q)) },
