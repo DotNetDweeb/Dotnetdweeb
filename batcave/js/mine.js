@@ -2,6 +2,7 @@
 // [id, name, where it is from, a line about it]. Sizes and places are in room.js.
 import { PRINTS } from './wall.js';
 export const PIECES = [
+  ['me_kaizoku', 'Me, cosplaying Luffy', 'My own photo and my own robe, turned into a painting', 'Straw hat on, arms crossed, very pleased with myself.'],
   ['batman', 'Batman', 'DC Comics', 'Mid-stride on his own logo. He gets the middle of the middle shelf.'],
   ['shield', "Captain America's shield", 'Marvel', 'The biggest thing on the wall. It has not come back yet, because I have not thrown it yet.'],
   ['ironspider', 'Iron Spider', 'Marvel', 'Brick-built, gold arms and all.'],
