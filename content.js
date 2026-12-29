@@ -3,7 +3,7 @@
 const SITE = {
   name: 'Prabesh Basnet',
   handle: 'dotnetdweeb',
-  about: "I'm a full stack .NET/AI developer in Kathmandu, and I've written software for a living since 2018. I'm at Virtual Champs Global now, and studying for an MSc in Data Science and Computational Intelligence at Coventry University.",
+  about: "I'm a full stack .NET/AI developer in Kathmandu, and I've written software for a living since 2018. I work for Nieto Technologies in Austin through Virtual Champs Global, and I'm studying for an MSc in Data Science and Computational Intelligence at Coventry University.",
   // The About sheet, opened from the photo on the desk.
   me: {
     photo: 'shots/prabesh.webp',
@@ -20,14 +20,14 @@ const SITE = {
   instagram: 'https://www.instagram.com/prabesh.squarepants/',
   github: 'https://github.com/DotNetDweeb',
   facebook: 'https://www.facebook.com/Luffynokun/',       // full https:// address
-  // Newest first. "what" can be left out.
+  // Newest first, with the jobs at one company kept together. "what" can be left out. via = the company I was employed through.
   career: [
-    { role: 'Full Stack Developer', at: 'Virtual Champs Global, Inc', when: 'Apr 2025 to now' },
+    { role: 'Full Stack Developer', at: 'Nieto Technologies, Austin', via: 'Virtual Champs Global (VCG)', when: 'Apr 2025 to now', what: 'Different internal projects, especially AI engineering. We started with .NET and Angular, and now we use React and Express.' },
     { role: 'Expert AI trainer', at: 'SME Careers', when: '2025 to now' },
-    { role: 'AI trainer, coding', at: 'Invisible', when: '2024 to now', what: 'Part of the pilot for expert AI training with coding.' },
     { role: 'AI training project', at: 'SME Careers', when: 'Oct 2026 to Nov 2026' },
+    { role: 'AI trainer, coding', at: 'Invisible', when: '2024 to now', what: 'Part of the pilot for expert AI training with coding.' },
     { role: 'Freelance Software Developer', at: 'Upwork', when: 'Jul 2022 to now', what: "Two years with a US client on several VB.NET and ASP.NET projects, writing tests and working in an agile team. Other projects include work with DMVs and children's welfare." },
-    { role: '.NET Software Engineer', at: 'Doohclick AB, Stockholm', when: 'Sep 2022 to Dec 2024', what: 'Architecture on the ABP Framework with a multi-tenant setup, plus domain-driven design, microservices and MassTransit.' },
+    { role: '.NET Software Engineer', at: 'Doohclick AB, Stockholm', via: 'Lunover Technologies Ltd, Thamel', when: 'Sep 2022 to Dec 2024', what: 'Architecture on the ABP Framework with a multi-tenant setup, plus domain-driven design, microservices and MassTransit.' },
     { role: 'Senior Full Stack .NET Engineer', at: 'Janata Technologies', when: 'Jul 2021 to Aug 2022', what: 'Team lead. C# on the server, Azure and AWS, React and JavaScript in front.' },
     { role: 'Mid Level .NET Developer', at: 'Janata Technologies', when: 'Jul 2020 to Jul 2021' },
     { role: 'Junior .NET Developer', at: 'Janata Technologies', when: 'Jul 2019 to Jul 2020', what: 'One of a team of five.' },
@@ -47,6 +47,13 @@ const SITE = {
   // shots: [{ src: 'shots/name.png', caption: '' }] shows up on the television. link can be left out.
   // A project with no pictures can have a slate instead: words for the TV, with a caption under it.
   projects: [
+    { name: 'Kaam Chalau', what: 'Everyday tools for Nepal in one place: calendar, date converter, salary tax, Nepali typing, Preeti to Unicode and land units. In English and Nepali. React and TypeScript, with no server. Coming soon.', shots: [
+      { src: 'shots/kaamchalau-calendar.webp', caption: 'Any day, with its holiday, tithi and sunrise' },
+      { src: 'shots/kaamchalau-tax.webp', caption: 'Salary tax for 2083/84, worked out as you type' },
+      { src: 'shots/kaamchalau-typing.webp', caption: 'Type in English letters, get Nepali' },
+      { src: 'shots/kaamchalau-land.webp', caption: 'Ropani, aana, bigha and kattha, whichever you know' },
+      { src: 'shots/kaamchalau-phone.webp', caption: 'Made for phones first' },
+    ] },
     { name: 'Willowbrook', what: 'A pixel-art town that runs itself. AI residents walk, drive, work and gossip, with 18 laws, a court, emergency crews and weather.', shots: [
       { src: 'shots/willowbrook-town.webp', caption: 'The middle of town' },
       { src: 'shots/willowbrook-square.webp', caption: 'The town square at midday' },

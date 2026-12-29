@@ -24,20 +24,38 @@ const Pages = (() => {
       ${teaser('m-more', 'More about me', `<h3>${safe(M.title)}</h3>` + M.story.map(p).join('') + `<dl class="stats">${M.stats.map(([n, v]) => `<div><dt>${safe(n)}</dt><dd><span>${v}</span><i style="--v:${v}"></i></dd></div>`).join('')}</dl>`)}`; more(root, 'm-more');
   }
 
-  // The career file: the staff badge of one job, beside all the years. Studies have a tab of their own
-  function work(root, part) {
+  // The career file: the staff badge of one job, beside all the years. Studies have a tab of their own.
+  // A phone gets the same jobs the way it gets the projects: one on the screen, and the arrows or a swipe for the next
+  const phone = matchMedia('(max-aspect-ratio: 11/10) and (max-width: 699px), (max-height: 480px)');
+  function work(root, part, tools) {
     const J = SITE.career, tabs = ['Work', 'Studies'];
     root.innerHTML = `<div class="tabs" role="tablist">${tabs.map((t, i) => `<button type="button" role="tab" id="t${i}" aria-controls="folder">${t}</button>`).join('')}</div><div id="folder" role="tabpanel"></div>`;
     const folder = root.querySelector('#folder'), T = [...root.querySelectorAll('[role=tab]')]; let was = -1;
-    const open = i => { if (i === was) return; T.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; }); folder.className = 'f' + i; folder.setAttribute('aria-labelledby', 't' + i); [jobs, studies][i](); if (was >= 0) Radio.fx('ui'); was = i; };
+    const open = i => { if (i === was) return; T.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; }); folder.className = 'f' + i; folder.setAttribute('aria-labelledby', 't' + i); folder.classList.toggle('deck', phone.matches); tools.keys(null); if (phone.matches) deck([J, SITE.studies][i], i); else [jobs, studies][i](); if (was >= 0) Radio.fx('ui'); was = i; };
     T.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { open(1 - i); T[1 - i].focus(); e.stopPropagation(); } }; });
 
+    phone.onchange = () => { if (!folder.isConnected) return; const i = was; was = -1; open(i); }; // the phone was turned round
+
+    function deck(all, school) {
+      const L = []; for (const j of all) L.at(-1)?.[0].at === j.at && !school ? L.at(-1).push(j) : L.push([j]); // the jobs at one company share a screen
+      const N = L.length, time = c => c.some(j => /^\d{4} /.test(j.when)) ? '' : long({ when: `${c.at(-1).when.split(' to ')[0]} to ${c[0].when.split(' to ')[1]}` });
+      const did = c => c.map(j => { const [x, y] = span(j), p = Math.round(Math.max(0, Math.min(1, (today() - x) / (y - x))) * 100); return j.what || (school ? (p >= 100 ? 'Completed.' : `${p}% of the way through.`) : ''); }).filter(Boolean).map(t => `<p>${safe(t)}</p>`).join(''); let at = -1;
+      const slate = c => { const len = school ? '' : time(c), one = c.length === 1; return `<ul class="slate">${c[0].via ? `<li>Through ${safe(c[0].via)}</li>` : ''}${c.map(j => `<li>${safe(j.role)}<small>${safe(j.when)}</small></li>`).join('')}${len ? `<li>${len}${one ? '' : ' in all'}</li>` : ''}</ul>`; };
+      folder.innerHTML = `<div class="bar"><button type="button" class="chip knob pv" aria-label="${school ? 'Previous' : 'Newer job'}">${icon('left')}</button><p aria-live="polite"><b></b><span></span></p><button type="button" class="chip knob nx" aria-label="${school ? 'Next' : 'Older job'}">${icon('right')}</button></div><div class="full"><div class="set"></div><div class="info"></div></div>`;
+      const q = c => folder.querySelector(c), set = q('.set'), info = q('.info'), name = q('.bar b'), no = q('.bar span'), bar = q('.bar'), full = q('.full');
+      const fill = i => { const c = L[i]; name.textContent = c[0].at; no.textContent = `${i + 1} of ${N}`; set.innerHTML = slate(c); info.innerHTML = did(c); };
+      let bh = 0, fh = 0; L.forEach((_, i) => { fill(i); bh = Math.max(bh, bar.offsetHeight); fh = Math.max(fh, full.offsetHeight); }); bar.style.minHeight = bh + 'px'; if (innerHeight > 700) full.style.minHeight = fh + 'px'; // room for the longest one, so nothing jumps. A short phone fills its screen instead
+      const show = (i, d) => { at = i; fill(i); if (!d) return; Radio.fx('click'); tools.buzz(8); if (calm) return; for (const e of [set.firstChild, info, name]) e.animate([{ transform: `translateX(${d * 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: glide }); };
+      const turn = d => show((at + d + N) % N, d); q('.pv').onclick = () => turn(-1); q('.nx').onclick = () => turn(1); tools.keys(turn); show(0);
+      let x0 = 0, y0 = 0; folder.ontouchstart = e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
+      folder.ontouchend = e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (phone.matches && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) turn(dx < 0 ? 1 : -1); };
+    }
     function jobs() {
       const S = J.map(span), a = Math.floor(Math.min(...S.map(s => s[0]))), b = Math.ceil(today() + .01), pc = v => (v - a) / (b - a) * 100, years = Array.from({ length: b - a }, (_, i) => a + i); let at = -1;
       folder.innerHTML = `<div class="hang"><div class="badge" aria-live="polite"></div></div><div class="map"><div class="axis" aria-hidden="true">${years.map(y => `<span style="left:${pc(y)}%">${String(y).slice(2)}</span>`).join('')}</div><div class="years">${J.map((j, i) => `<button type="button" data-j="${i}" aria-label="${safe(j.role)}, ${safe(j.at)}, ${safe(j.when)}"><span class="who">${safe(j.at.split(',')[0])}</span><span class="track"><i class="${isNow(j) ? 'now' : ''}" style="left:${pc(S[i][0])}%;width:${Math.max(2.5, pc(S[i][1]) - pc(S[i][0]))}%"></i></span></button>`).join('')}</div></div>`;
       const badge = folder.querySelector('.badge'), rows = [...folder.querySelectorAll('[data-j]')];
       const pick = (i, quiet) => { if (i === at) return; at = i; const j = J[i], len = long(j); rows.forEach((r, n) => r.setAttribute('aria-pressed', n === i));
-        badge.innerHTML = `<div class="slot"></div><div class="head"><b aria-hidden="true">${safe(j.at[0])}</b><div><h3>${safe(j.role)}</h3><p>${safe(j.at)}</p></div></div><dl><div><dt>When</dt><dd>${safe(j.when)}</dd></div>${len ? `<div><dt>For</dt><dd>${len}</dd></div>` : ''}</dl>${j.what ? `<p>${safe(j.what)}</p>` : ''}${isNow(j) ? '<span class="stamp">Current</span>' : ''}<nav><button type="button" class="btn pv">${icon('left', 24)}Newer</button><button type="button" class="btn nx">Older${icon('right', 24)}</button></nav>`;
+        badge.innerHTML = `<div class="slot"></div><div class="head"><b aria-hidden="true">${safe(j.at[0])}</b><div><h3>${safe(j.role)}</h3><p>${safe(j.at)}</p></div></div><dl>${j.via ? `<div><dt>Via</dt><dd>${safe(j.via)}</dd></div>` : ''}<div><dt>When</dt><dd>${safe(j.when)}</dd></div>${len ? `<div><dt>For</dt><dd>${len}</dd></div>` : ''}</dl>${j.what ? `<p>${safe(j.what)}</p>` : ''}${isNow(j) ? '<span class="stamp">Current</span>' : ''}<nav><button type="button" class="btn pv">${icon('left', 24)}Newer</button><button type="button" class="btn nx">Older${icon('right', 24)}</button></nav>`;
         for (const [c, d] of [['.pv', -1], ['.nx', 1]]) badge.querySelector(c).onclick = () => { pick((at + d + J.length) % J.length); badge.querySelector(c).focus({ preventScroll: true }); }; if (!quiet) Radio.fx('key'); };
       const see = () => { const low = document.getElementById('p-head').getBoundingClientRect().bottom, d = folder.getBoundingClientRect().top - low - 6; if (innerWidth / innerHeight < 1.1 && d < -6) document.getElementById('p-scroll').scrollBy({ top: d }); }; // on a phone the badge is above the years, so bring it back into view
       rows.forEach((r, i) => { r.onclick = () => { see(); pick(i); }; r.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && rows[i + d]) { e.preventDefault(); e.stopPropagation(); rows[i + d].focus(); pick(i + d); } }; });
@@ -52,7 +70,7 @@ const Pages = (() => {
   // Every skill is a key. Press one and the little screen says where I used it
   function skills(root) {
     root.innerHTML = `<p class="lcd" aria-live="polite"><b>&gt;</b> <span>Press a key to see where I've used it.</span></p><div class="board">${Object.entries(SITE.skills).map(([g, L]) => `<section class="kit"><h4>${safe(g)}</h4><div class="keys">${L.map(s => `<button type="button" aria-pressed="false">${safe(s)}</button>`).join('')}</div></section>`).join('')}</div>`;
-    const words = s => new RegExp(`(^|[^\\w.#])${s.replace(/s$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?(?![\\w#+]|\\.\\w)`, 'i'), places = s => [...SITE.projects.filter(p => words(s).test([p.what, ...(p.slate || [])].join(' '))).map(p => p.name), ...SITE.career.filter(j => words(s).test(`${j.role} ${j.what || ''}`)).map(j => j.at.split(',')[0])], out = root.querySelector('.lcd span'), K = [...root.querySelectorAll('.keys button')];
+    const words = s => new RegExp(`(^|[^\\w.#])${s.replace(/s$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?(?![\\w#+]|\\.\\w)`, 'i'), places = s => [...SITE.projects.filter(p => words(s).test([p.what, ...(p.slate || [])].join(' '))).map(p => p.name), ...SITE.career.filter(j => !SITE.projects.some(p => j.at.startsWith(p.name + ' ')) && words(s).test(`${j.role} ${j.what || ''}`)).map(j => j.at.split(',')[0])], out = root.querySelector('.lcd span'), K = [...root.querySelectorAll('.keys button')];
     K.forEach(b => { b.onclick = () => { K.forEach(x => x.setAttribute('aria-pressed', x === b)); Radio.fx('key'); const L = [...new Set(places(b.textContent))]; out.textContent = `${b.textContent}: ${L.length ? L.slice(0, 4).join(', ') : 'part of the everyday toolbox'}`; }; });
   }
 
