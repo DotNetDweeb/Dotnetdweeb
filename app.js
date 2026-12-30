@@ -296,6 +296,7 @@ function chase(then) { // Chopper gets up, runs the length of the room and into 
     if (out > 120) return end(); requestAnimationFrame(go); };
   requestAnimationFrame(go);
 }
+addEventListener('click', e => { if (!going || gate.contains(e.target)) return; e.stopPropagation(); e.preventDefault(); skip?.(); }, true); // on the way into the cave a click anywhere only skips the run
 gate.onclick = e => { if (dragged) return; if (going) return skip?.(); if (page || state.at >= 0) return nav(''); if (e.detail && !matchMedia('(hover: hover)').matches && performance.now() - asking > 9000) { asking = performance.now(); tell(DEN.name, ASK, DEN.r, enterCave); return; } enterCave(); }; // where there is no pointer to hover with, the first tap asks and the second goes in
 gate.onpointerenter = e => e.pointerType === 'mouse' && hovers && state.at < 0 && !going && showTag({ name: ASK, r: DEN.r }); gate.onpointerleave = hideTag;
 function arrive() { going = false; body.classList.remove('diving'); dogLive.c.style.visibility = ''; $('iris')?.remove(); here = ''; remember('', 'replaceState'); const o = wideRoom(); place({ ...o, x: 770 }); cam.homeX = tall() ? cam.x : 320; lift(); marks(); if (!calm) caveIris(...toScreen(770, 320), true); } // back out of the cave
@@ -354,11 +355,31 @@ addEventListener('wheel', e => { if (e.ctrlKey && !pageZoom()) e.preventDefault(
 
 stage.addEventListener('click', e => { if (dragged || still() || e.target.closest('#world button')) return; if (page || state.at >= 0) nav(''); else hush(); });
 stage.addEventListener('dblclick', e => { if (still() || state.at >= 0 || e.target.closest('#world button')) return; const o = overview(); if (cam.s > o.s * 1.2) place({ ...o, x: cam.x, y: cam.y }, true); else { const [x, y] = toWorld(e.clientX, e.clientY); place({ s: o.s * 2, x, y }, true); } lift(); });
-const welcome = () => { wear(true); place(overview(), true); lift(); marks(); if (state.at < 0 && !state.os) { $('hello').showModal(); } };
+const welcome = () => { wear(true); place(overview(), true); lift(); marks(); if (state.at < 0 && !state.os) { $('hello').showModal(); sitUp(); } };
+// Chopper sits in the batcave button and wags his tail for as long as the card is open
+function sitUp(n = 0) { if (!$('hello').open) return; const g = $('h-cave').firstElementChild.getContext('2d'); g.clearRect(0, 0, 66, 64); g.drawImage(suited(n % 4), -31, -3); if (!calm) setTimeout(sitUp, 170, n + 1); }
+// his night costume, only for that button: a pointed-ear mask, a grey vest with a bat on it and a dark cape, coloured straight onto the sitting pose
+const SUITS = []; function suited(f) {
+  if (SUITS[f]) return SUITS[f]; const W = 104, H = 88, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(dogLive.frame(`sit:${f}:happy`), 0, 0);
+  const a = g.getImageData(0, 0, W, H).data, full = (x, y) => x >= 0 && y >= 0 && x < W && y < H && a[(y * W + x) * 4 + 3] > 0, px = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); }, oval = (x, y, X, Y, rx, ry) => ((x - X) / rx) ** 2 + ((y - Y) / ry) ** 2;
+  const ear = (x, y, m) => { const u = m * (x - 52), t = (y - 4) / 21; return t >= 0 && t <= 1 && u >= 13.4 - t * 7.5 && u <= 14.4 + t * 2.6; }, face = (x, y) => oval(x, y, 52, 45.2, 9.8, 8.8) < 1 || oval(x, y, 52, 38, 5.2, 5) < 1;
+  const hood = (x, y) => (ear(x, y, -1) || ear(x, y, 1) || oval(x, y, 52, 33.5, 17.6, 16) < 1 || y > 33 && y < 55 && Math.abs(x - 52) < 17.4 - Math.max(0, y - 42) * .55) && !face(x, y), vest = (x, y) => y > 47 && full(x, y) && oval(x, y, 52, 61, 20, 19) < 1 && !face(x, y) && !hood(x, y), cape = (x, y) => y > 47 && Math.abs(x - 52) < 15 + (y - 47) * .62;
+  const G = ['#262937', '#363a4b', '#4a5064', '#626a80', '#7c859b'], V = ['#4b5160', '#697080', '#8a91a0', '#a3aab6'], C = ['#171923', '#212432', '#2d3143'], tone = (T, l) => T[Math.max(0, Math.min(T.length - 1, l * T.length | 0))];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = (x - 52) / 18, k = hood(x, y) ? 1 : vest(x, y) ? 2 : cape(x, y) && (!full(x, y) || x < 60 || Math.abs(x - 52) < 19) ? 3 : 0; if (!k) { if (full(x, y) && !face(x, y) && (y < 34 || x < 40)) g.clearRect(x, y, 1, 1); continue; }
+    if (k === 1) { const rim = [[1, 0], [-1, 0], [0, -1], [0, 1]].some(([p, q]) => !hood(x + p, y + q)); px(x, y, 1, 1, rim ? '#171923' : tone(G, .74 - (y - 24) / 46 - Math.abs(u + .25) * .42)); }
+    else if (k === 2) px(x, y, 1, 1, Math.abs(x - 52) > 13.5 ? tone(C, .8 - Math.abs(u) * .5) : tone(V, .92 - (y - 50) / 34 - Math.abs(u + .2) * .5));
+    else px(x, y, 1, 1, tone(C, .55 - Math.abs(u) * .3 + (x % 5 ? 0 : .3)));
+  }
+  // brow, eyes and the bat
+  for (const m of [-1, 1]) { const X = (u, w) => m > 0 ? 52 + u : 52 - u - w + 1; for (const [u, y, w] of [[2, 31, 3], [4, 30, 3], [7, 29, 3], [10, 28, 3]]) px(X(u, w), y, w, 2, '#171923'); for (const [u, y, w] of [[5, 32, 2], [6, 31, 6], [6, 32, 6], [7, 33, 4]]) px(X(u, w), y, w, 1, '#fffefa'); px(X(4, 2), 33, 2, 1, '#171923'); px(X(6, 1), 34, 5, 1, '#262937'); }
+  ['#.......#.......#'.replace(/\./g, ' '), '##     ###     ##', '####  #####  ####', '#################', ' ############### ', '  ## ####### ##  ', '      #####      ', '        #        '].forEach((r, y) => [...r].forEach((q, x) => q === '#' && px(44 + x, 57 + y, 1, 1, '#171923')));
+  return SUITS[f] = c;
+}
 const enter = () => { state.lamp = true; body.classList.remove('intro'); wear(true); build(); };
 $('start').onclick = () => { wear(true); if (calm) { enter(); Radio.play(0); welcome(); } else { Radio.wake(); play.opening(welcome); } };
 $('straight').onclick = e => { e.preventDefault(); body.classList.remove('intro'); state.lamp = false; place(overview()); play.lamp(); nav('work'); };
-$('h-work').onclick = () => { $('hello').close(); nav('me'); }; $('h-room').onclick = () => { $('hello').close(); home(''); }; $('hello').oncancel = () => setTimeout(hint, 50); $('hello').onclick = e => { if (e.target === $('hello')) $('h-room').onclick(); }; // Escape and a tap beside the card both lead to the room
+$('h-work').onclick = () => { $('hello').close(); nav('me'); }; $('h-room').onclick = () => { $('hello').close(); home(''); }; $('h-cave').onclick = () => { $('hello').close(); enterCave(); }; $('hello').oncancel = () => setTimeout(hint, 50); $('hello').onclick = e => { if (e.target === $('hello')) $('h-room').onclick(); }; // Escape and a tap beside the card both lead to the room
 addEventListener('keydown', e => {
   if (going || document.querySelector('dialog[open]') || still() && !state.os) return;
   if (state.os) { if (e.key === 'Escape') $('win').hidden ? nav('') : closeWin(); return; }
