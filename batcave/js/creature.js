@@ -24,31 +24,37 @@ const PROBE = 'uniform vec3 uSH[4];';
 const PROBE_ADD = `#include <lights_fragment_maps>
   { vec3 wn = inverseTransformDirection(normal, viewMatrix); irradiance += max(vec3(0.), uSH[0] + uSH[1]*wn.x + uSH[2]*wn.y + uSH[3]*wn.z) * PI; }`;
 
-function skin(kind, u, extra) { // kind: base (skin under the fur), shell (fur), hard (horns, eyes)
+const FACE = `uniform sampler2D uTuft; varying vec3 vNo, vAt;`;
+
+function skin(kind, u, extra, soft) { // kind: base (skin under the fur), shell (fur), hard (horns, eyes)
   const m = new T.MeshStandardMaterial({ roughness: kind === 'hard' ? .5 : .82, metalness: 0, ...extra });
-  m.customProgramCacheKey = () => 'pet-' + kind;
+  m.customProgramCacheKey = () => 'pet-' + kind + (soft ? 's' : '');
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 aCol, aExt; attribute float aAo; varying vec4 vCol; varying vec3 vRest; varying vec4 vFur; uniform float uFur; uniform vec3 uWind;
+      attribute vec4 aCol, aExt; attribute float aAo; varying vec3 vNo, vAt; varying vec4 vCol; varying vec3 vRest; varying vec4 vFur; uniform float uFur; uniform vec3 uWind;
       ${kind === 'shell' ? 'attribute float aShell;' : ''}`)
-      .replace('#include <begin_vertex>', `vec3 transformed = position; vCol = vec4(aCol.rgb*aCol.rgb, aCol.a); vRest = position;
-      ${kind === 'hard' ? '' : `{ float cl = length(aExt.xyz); if (cl > .05) { vec3 cd = aExt.xyz/cl; vRest -= cd*dot(position, cd)*.5*min(1., cl*1.6); } }`}
-      ${kind === 'shell' ? `float len = aExt.w*uFur, h = aShell; vec3 dir = normalize(objectNormal*(1.15 - h*.6) + aExt.xyz*(.35 + h*1.15) + uWind*h*h);
-        transformed += dir*len*h; vFur = vec4(h, len, aAo, 0.);` : kind === 'hair' ? 'vFur = vec4(aExt.w, 1., aAo, 0.); transformed += uWind*aExt.w*aExt.w*.02;' : `vFur = vec4(0., aExt.w${kind === 'hard' ? '' : '*uFur'}, aAo, 0.);`}`);
+      .replace('#include <begin_vertex>', `vec3 transformed = position; vCol = vec4(aCol.rgb*aCol.rgb, aCol.a); vRest = position; vNo = objectNormal; vAt = position;
+      ${kind === 'hard' || kind === 'hair' ? '' : `{ float cl = length(aExt.xyz); if (cl > .05) { vec3 cd = aExt.xyz/cl; vRest -= cd*dot(position, cd)*.5*min(1., cl*1.6); } }`}
+      ${kind === 'shell' ? `float hd = smoothstep(.3, .335, position.y)*smoothstep(.115, .15, position.z), len = min(aExt.w*uFur, mix(.046, .0075, hd)), h = aShell; vec3 dir = normalize(objectNormal*(1.15 - h*.6) + aExt.xyz*(.35 + h*1.15) + uWind*h*h);
+        transformed += dir*len*h; vFur = vec4(h, len, aAo, 0.);` : kind === 'hair' ? 'vFur = vec4(aExt.w, aExt.y, aAo, aExt.x); transformed += uWind*aExt.w*aExt.w*.02;' : `vFur = vec4(0., aExt.w${kind === 'hard' ? '' : '*uFur'}, aAo, 0.);`}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vCol; varying vec3 vRest; varying vec4 vFur; uniform mediump sampler3D uStrand; uniform float uFreq, uGlow, uSize; ${PROBE}`)
-      .replace('#include <map_fragment>', kind === 'shell' ? `
+      varying vec4 vCol; varying vec3 vRest; varying vec4 vFur; uniform mediump sampler3D uStrand; uniform float uFreq, uGlow, uSize; ${PROBE} ${FACE}`)
+      .replace('#include <map_fragment>', `vec4 fc = vec4(0.); float rimE = smoothstep(.0122, .0096, length(vec3((abs(vAt.x) - .0236)*.85, vAt.y - .3888, (vAt.z - .232)*.6)));
+        vec3 own = ${kind === 'hard' ? 'vCol.rgb*mix(1., .3, step(.279, vAt.z)*step(.355, vAt.y)*step(vAt.y, .383)*step(abs(vAt.x), .0135))' : 'mix(vec3(.93, .925, .91), min(vCol.rgb, vec3(.2, .16, .15)), rimE*.9)'};
+        ` + (kind === 'shell' ? `
         if (vFur.y < .0016*uSize) discard;
         float hh = vFur.x, st = texture(uStrand, vRest*uFreq).r, clump = texture(uStrand, vRest*uFreq*.36).r;
-        float a = smoothstep(hh - .05, hh + .12, st*(.55 + clump*.75)); if (a < .12) discard;
-        diffuseColor.rgb = vCol.rgb*mix(.66, 1.1, pow(hh, .7))*(.88 + .24*clump); diffuseColor.a = a;`
-        : kind === 'base' ? `float gr = texture(uStrand, vRest*uFreq*.8).r; diffuseColor.rgb = vCol.rgb*mix(.8 + .3*gr, .45, smoothstep(.001*uSize, .009*uSize, vFur.y));` : kind === 'hair' ? 'diffuseColor.rgb = vCol.rgb*mix(.72, 1.1, vFur.x);' : 'diffuseColor.rgb = vCol.rgb;')
+        float a = smoothstep(hh - .05, hh + .12, st*(.42 + clump*1.05) + clump*.12); if (a < .12) discard;
+        diffuseColor.rgb = own*mix(mix(.74, 1.06, pow(hh, .7))*(.9 + .2*clump), .97 + .05*hh, fc.a); diffuseColor.a = a;`
+        : kind === 'base' ? `float gr = texture(uStrand, vRest*uFreq*.8).r; diffuseColor.rgb = own*mix(mix(.8 + .3*gr, .6, smoothstep(.001*uSize, .009*uSize, vFur.y)), .97, fc.a);` : kind === 'hair' ? `vec2 tuv = vec2((clamp(floor(vFur.y*6.35 + .5), 0., 5.) + .5 + vFur.w*.49)/6., 1. - vFur.x*.985 - .01); vec4 tf = texture2D(uTuft, tuv); float lod = max(0., log2(length(vec2(length(dFdx(tuv)*vec2(1024., 512.)), length(dFdy(tuv)*vec2(1024., 512.))))*.707));
+          float a = min(1., tf.g*(1. + lod*.32)*smoothstep(0., .1, vFur.x)); if (${soft ? 'a < .03 || a >= .5' : 'a < .5'}) discard; diffuseColor.a = ${soft ? 'min(1., a*1.7)' : '1.'};
+          diffuseColor.rgb = own*mix(vCol.a > .5 ? .97 : .7, 1.04, smoothstep(0., .75, vFur.x))*mix(vCol.a > .5 ? .84 : .58, vCol.a > .5 ? 1.07 : 1.12, tf.r);` : 'diffuseColor.rgb = own;'))
       .replace('#include <normal_fragment_begin>', kind === 'hair' ? '#include <normal_fragment_begin>\n normal *= faceDirection;' : '#include <normal_fragment_begin>')
       .replace('#include <roughnessmap_fragment>', kind === 'hard' ? 'float roughnessFactor = vFur.y;' : kind === 'base' ? 'float roughnessFactor = mix(.5, .9, smoothstep(0., .01, vFur.y)) + .15*gr;' : 'float roughnessFactor = .78;')
       .replace('#include <normal_fragment_maps>', kind === 'base' ? `#include <normal_fragment_maps>
         { float b = texture(uStrand, vRest*uFreq*.55).r*.0026*uSize*(1. - smoothstep(.0, .004*uSize, vFur.y)); vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); normal = normalize(abs(det)*normal - sign(det)*(dFdx(b)*r1 + dFdy(b)*r2)); }` : '#include <normal_fragment_maps>')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vCol.rgb*vCol.a*uGlow;')
+      .replace('#include <emissivemap_fragment>', '' + (kind === 'hair' ? '' : 'totalEmissiveRadiance += vCol.rgb*vCol.a*uGlow;'))
       .replace('#include <lights_fragment_maps>', PROBE_ADD)
       .replace('#include <aomap_fragment>', `float occ = vFur.z*${kind === 'shell' || kind === 'hair' ? 'mix(.55, 1., vFur.x)' : '1.'}; reflectedLight.indirectDiffuse *= occ; reflectedLight.directDiffuse *= mix(1., occ, .55); reflectedLight.indirectSpecular *= occ*occ; reflectedLight.directSpecular *= occ;
         ${kind === 'shell' || kind === 'hair' ? `{ float rim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.5); vec3 L = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse += L*rim*.9*vFur.x; reflectedLight.directSpecular *= .35; }` : ''}`);
@@ -56,33 +62,53 @@ function skin(kind, u, extra) { // kind: base (skin under the fur), shell (fur),
   return m;
 }
 
-// Long hair: thin ribbons in small locks, rooted where the coat is long, so the mane and tail hang like hair.
-function longHair(g, fur, locks) {
-  const P = g.attributes.position.array, N = g.attributes.normal, E = g.attributes.aExt, C = g.attributes.aCol, A = g.attributes.aAo, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
-  let seed = 11; const rnd = () => ((seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 1013904223 | 0) >>> 0) / 4294967296;
-  const sum = [], pick = []; let t = 0; for (let i = 0; i < P.length / 3; i++) { const f = E.getW(i) * fur; if (f > .0085) { t += Math.max(.011, f - .012); sum.push(t); pick.push(i); } }
-  const S = 4, W = 6, n = locks * W * (S + 1) * 2, pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4), ext = new Int8Array(n * 4), ao = new Float32Array(n), I = new Uint32Array(locks * W * S * 6), J = new Uint8Array(n * 4), K = new Uint8Array(n * 4); let v = 0, q = 0;
-  for (let k = 0; k < locks; k++) {
+// The fluff on his head: how long it is and which way it lies. Short beside the eyes and lips, long on the cheeks and crown, and forward round the nose so that only its tip shows.
+const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+function headLen(x, y, z) {
+  const ax = Math.abs(x); if (y < .315 || z < .1 || (y > .405 && ax > .026 && z < .2) || (Math.hypot(ax - .048, y - .412) < .02 && z < .19)) return 0;
+  const eye = Math.hypot(ax - .0236, y - .3888, (z - .232) * .7), lip = z > .225 && ax < .04 ? sm(.349, .358, y) : 1, chin = z > .2 && y < .345 ? .009 : 0;
+  const L = (.022 - .008 * sm(.4, .43, y)) * (1 - sm(.17, .235, z)) + .0105 + .016 * sm(.03, .06, ax) * (1 - sm(.39, .41, y));
+  return Math.max(chin, L * lip) * sm(.0115, .034, eye) * (1 - .22 * sm(.265, .28, z));
+}
+function headWay(x, y, z, near) {
+  const ax = Math.abs(x), s = Math.sign(x) || 1; let d;
+  if (near > 0) { const l = Math.hypot(x, y - .369) || 1; d = [x / l * .42, (y - .369) / l * .42, .9]; }
+  else d = [s * (.25 + ax * 9), y > .39 ? .35 : -.35 - (y < .36 ? .3 : 0), -.75];
+  const ex = ax - .0236, ey = y - .3888, e = Math.hypot(ex, ey), k = near > 0 ? 0 : 1 - sm(.018, .04, e); // round an eye it grows away from it
+  d[0] += s * ex / (e || 1) * k * .9; d[1] += ey / (e || 1) * k * .9; const l = Math.hypot(...d); return d.map(v => v / l);
+}
+
+// The long coat as fur cards: small curved strips, each showing a soft tuft of fine hairs, layered over the short dense fur so that no single strip can be seen.
+function hair(g, fur, n, short, head) {
+  const P = g.attributes.position.array, N = g.attributes.normal, E = g.attributes.aExt, C = g.attributes.aCol.array, A = g.attributes.aAo, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, S = head ? 4 : short ? 2 : 5;
+  let seed = head ? 23 : short ? 5 : 11; const rnd = () => ((seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 1013904223 | 0) >>> 0) / 4294967296, unit = d => { const l = Math.hypot(...d) || 1; return d.map(x => x / l); };
+  const sum = [], pick = []; let t = 0;
+  for (let i = 0; i < P.length / 3; i++) { const f = E.getW(i) * fur, y = P[i * 3 + 1], z = P[i * 3 + 2], w = head ? headLen(P[i * 3], y, z) * (z > .255 ? 760 : z > .22 ? 330 : 75) : short ? (z > .222 && y < .364 ? 0 /* his lips stay clear */ : f > (y > .335 && z > .12 ? .0028 : .0055) && f < .042 ? (y > .33 && z > .12 ? 4.2 : .5) : 0) : f > .026 ? .4 + f * 9 + (z < -.05 && y > .27 ? 1.2 : 0) : 0; if (w) { t += w; sum.push(t); pick.push(i); } }
+  const V = n * (S + 1) * 2, pos = new Float32Array(V * 3), nor = new Int8Array(V * 4), col = new Uint8Array(V * 4), ext = new Int8Array(V * 4), ao = new Float32Array(V), I = new Uint32Array(n * S * 6), J = new Uint8Array(V * 4), K = new Uint8Array(V * 4); let v = 0, q = 0;
+  for (let k = 0; k < n; k++) {
     const r = rnd() * t; let lo = 0, hi = sum.length - 1; while (lo < hi) { const m = lo + hi >> 1; sum[m] < r ? lo = m + 1 : hi = m; }
-    const i = pick[lo], f = E.getW(i) * fur, nx = [N.getX(i), N.getY(i), N.getZ(i)], cb = [E.getX(i), E.getY(i), E.getZ(i)], top = Math.max(0, nx[1] - .55) / .45 * Math.min(1, f / .06), long = f * (1 + rnd() * .55) * (1 - top * .45), bend = [rnd() - .5, rnd() - .5, rnd() - .5], tint = .9 + rnd() * .13;
-    for (let w = 0; w < W; w++) {
-      const off = [0, 1, 2].map(() => (rnd() - .5) * Math.min(.024, f * .55)), L = long * (.5 + rnd() * .55), roll = rnd() * 3.14, wide = .0005 + rnd() * .0007, curl = [0, 1, 2].map(() => (rnd() - .5) * .9), wave = rnd() * 6.28; let p = [0, 1, 2].map(a => P[i * 3 + a] + off[a] - nx[a] * .003);
-      for (let s = 0; s <= S; s++) {
-        const h = s / S, d = [0, 1, 2].map(a => nx[a] * (1.15 - h * .75) * (1 - top * .5) + cb[a] * (.35 + h * 1.15) + bend[a] * (.8 + top * 1.5) * h + curl[a] * (1 - top * .75) * Math.sin(wave + h * 2.6) - off[a] * 13 * h - (a === 1 ? h * h * .55 : 0)), dl = Math.hypot(...d) || 1; if (s) p = p.map((x, a) => x + d[a] / dl * L / S);
-        const u = [d[1] * nx[2] - d[2] * nx[1], d[2] * nx[0] - d[0] * nx[2], d[0] * nx[1] - d[1] * nx[0]], ul = Math.hypot(...u) || 1, c = Math.cos(roll), e = Math.sin(roll);
-        for (const m of [-1, 1]) { for (let a = 0; a < 3; a++) { pos[v * 3 + a] = p[a] + m * wide * (1 - h * h * .92) * (u[a] / ul * c + nx[a] * e); nor[v * 4 + a] = nx[a] * 127; col[v * 4 + a] = Math.min(255, C.array[i * 4 + a] * tint); J[v * 4 + a] = si[i * 4 + a]; K[v * 4 + a] = sw[i * 4 + a]; } J[v * 4 + 3] = si[i * 4 + 3]; K[v * 4 + 3] = sw[i * 4 + 3]; ext[v * 4 + 3] = h * 127; ao[v] = A.getX(i); v++; }
-        if (s) { const b = v - 4; I.set([b, b + 1, b + 2, b + 1, b + 3, b + 2], q); q += 6; }
-      }
+    const i = pick[lo], f = E.getW(i) * fur, nx = [N.getX(i), N.getY(i), N.getZ(i)], cb = [E.getX(i), E.getY(i), E.getZ(i)], x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    const wisp = rnd() < (f > .09 ? 0 : .12), top = !head && short && y > .335 && z > .12, near = head ? Math.max(0, 1 - Math.hypot(x / 1.1, y - .369, (z - .284) * .8) / .026) : 0, L = head ? headLen(x, y, z) * (.75 + rnd() * .5) : top ? .0035 + Math.min(f, .02) * (.85 + rnd() * .45) : short ? .009 + f * (.7 + rnd() * .35) : f * (.72 + rnd() * .5) * (wisp ? 1.12 : 1), wide = head ? .0015 + L * .1 + rnd() * .0008 : top ? .0014 + Math.min(f, .02) * .09 : short ? .0026 + f * .1 : .0055 + Math.min(f, .06) * .07 + rnd() * .003, roll = (rnd() - .5) * (head ? (z > .215 ? .35 : .8) : short ? .5 : 2), tint = .97 + rnd() * .03, kind = wisp || top ? 4 + (rnd() * 2 | 0) : rnd() * 4 | 0, flip = rnd() < .5 ? -1 : 1;
+    // neighbours lean the same way, so the coat flows in soft waves
+    const way = head ? headWay(x, y, z, near) : cb; const flow = [Math.sin(x * 31 + y * 23 + 1) + Math.sin(z * 37 - y * 19), Math.sin(z * 29 + x * 17 + 2), Math.sin(y * 33 - z * 21 + 4) + Math.sin(x * 27)].map(e => e * .11 + (rnd() - .5) * .34);
+    let p = [0, 1, 2].map(a => P[i * 3 + a] + (rnd() - .5) * (head ? (z > .22 ? .0045 : .006) : short ? .004 : .012) - nx[a] * (short ? .001 : .004));
+    for (let s = 0; s <= S; s++) {
+      const h = s / S, out = head ? (near > 0 ? .22 : z > .22 ? .2 - h * .12 : .85 - h * .55) : top ? (f < .007 ? .1 : .3) - h * .1 : short ? .2 - h * .1 : .95 - h * .55, d = unit([0, 1, 2].map(a => nx[a] * out + way[a] * (head ? .7 + h * .3 : short ? .95 : .62 + h * .25) + flow[a] * (head ? (z > .22 ? .3 : .5 + h * .4) : short ? .45 : .5 + h) - (a === 1 && !short ? .05 + .34 * h : 0))); if (s) p = p.map((e, a) => e + d[a] * L / S);
+      if (near > 0) { const a = p[0] / .0108, b = (p[1] - .3692) / .0097, l = Math.hypot(a, b) || 1, m = 1.14 + wide / .0108; if (p[2] > .276 && l < m) { p[0] *= m / l; p[1] = .3692 + (p[1] - .3692) * m / l; } p[2] = Math.min(p[2], .2925); } // round his nose, never across it
+      const u = unit([d[1] * nx[2] - d[2] * nx[1], d[2] * nx[0] - d[0] * nx[2], d[0] * nx[1] - d[1] * nx[0]]), c = Math.cos(roll), e = Math.sin(roll), nn = unit(nx.map((o, a) => o + d[a] * .25));
+      for (const m of [-1, 1]) { for (let a = 0; a < 3; a++) { pos[v * 3 + a] = p[a] + m * wide * (.8 + .35 * h) * (u[a] * c + nx[a] * e); nor[v * 4 + a] = nn[a] * 127; col[v * 4 + a] = Math.min(255, C[i * 4 + a] * tint); } for (let a = 0; a < 4; a++) { J[v * 4 + a] = si[i * 4 + a]; K[v * 4 + a] = sw[i * 4 + a]; } ext[v * 4] = m * flip * 127; ext[v * 4 + 1] = kind * 20; ext[v * 4 + 3] = h * 127; col[v * 4 + 3] = short ? 255 : 0; ao[v] = A.getX(i); v++; }
+      if (s) { const b = v - 4; I.set([b, b + 1, b + 2, b + 1, b + 3, b + 2], q); q += 6; }
     }
   }
   const o = new T.BufferGeometry(); o.setAttribute('position', new T.BufferAttribute(pos, 3)); o.setAttribute('normal', new T.BufferAttribute(nor, 4, true)); o.setAttribute('aCol', new T.BufferAttribute(col, 4, true)); o.setAttribute('aExt', new T.BufferAttribute(ext, 4, true)); o.setAttribute('aAo', new T.BufferAttribute(ao, 1)); o.setAttribute('skinIndex', new T.BufferAttribute(J, 4)); o.setAttribute('skinWeight', new T.BufferAttribute(K, 4, true)); o.setIndex(new T.BufferAttribute(I, 1)); o.boundingSphere = g.boundingSphere; return o;
 }
 
-export async function loadCreature(url, { shells = 20, freq = 7, glow = 2, locks = 4200 } = {}) {
+export async function loadCreature(url, { shells = 20, freq = 7, glow = 2, locks = 9000 } = {}) {
   const buf = await (await fetch(url)).arrayBuffer(), n = new DataView(buf).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n;
   const bones = info.bones.map(b => Object.assign(new T.Bone(), { name: b.name }));
   info.bones.forEach((b, i) => { const p = b.parent < 0 ? [0, 0, 0] : info.bones[b.parent].p; bones[i].position.set(b.p[0] - p[0], b.p[1] - p[1], b.p[2] - p[2]); if (b.parent >= 0) bones[b.parent].add(bones[i]); });
-  const root = new T.Group(), u = { uStrand: { value: strandBlock() }, uFreq: { value: freq }, uFur: { value: info.fur }, uGlow: { value: glow }, uSize: { value: info.scale }, uWind: { value: new T.Vector3() }, uSH: { value: newProbe() } };
+  const root = new T.Group(), u = { uStrand: { value: strandBlock() }, uFreq: { value: freq }, uFur: { value: info.fur }, uGlow: { value: glow }, uSize: { value: info.scale }, uWind: { value: new T.Vector3() }, uSH: { value: newProbe() }, uTuft: { value: null } };
+  await new Promise((ok, no) => new T.TextureLoader().load(url.replace(/chopper\.bin.*/, 'chopper-fur.webp'), t => { t.flipY = false; t.anisotropy = 8; u.uTuft.value = t; ok(); }, undefined, no));
   root.add(bones[0]); root.updateMatrixWorld(true);
   const skeleton = new T.Skeleton(bones), parts = [];
   const geo = s => {
@@ -96,7 +122,8 @@ export async function loadCreature(url, { shells = 20, freq = 7, glow = 2, locks
   const add = (g, m, shadow) => { const o = new T.SkinnedMesh(g, m); o.bind(skeleton, new T.Matrix4()); o.castShadow = shadow; o.receiveShadow = true; o.frustumCulled = false; root.add(o); parts.push(o); return o; };
   const g0 = geo(info.secs[0]); add(g0, skin('base', u), true);
   if (info.secs[1]) add(geo(info.secs[1]), skin('hard', u), true);
-  if (locks) add(longHair(g0, info.fur, locks), skin('hair', u, { side: T.DoubleSide }), false);
+  if (locks) { const m = skin('hair', u, { side: T.DoubleSide }), m2 = skin('hair', u, { side: T.DoubleSide, transparent: true, depthWrite: false }, true); // solid hearts of the hairs first, then their soft edges
+    for (const c of [hair(g0, info.fur, locks, false), hair(g0, info.fur, locks * 2 | 0, true), hair(g0, info.fur, locks * .7 | 0, true, true)]) { add(c, m, false); add(c, m2, false).renderOrder = 3; } }
   let shell = null;
   if (info.fur > .002 && shells) { const g = new T.InstancedBufferGeometry(); g.index = g0.index; Object.assign(g.attributes, g0.attributes); g.boundingSphere = g0.boundingSphere;
     g.setAttribute('aShell', new T.InstancedBufferAttribute(Float32Array.from({ length: shells }, (_, i) => (i + 1) / shells), 1)); g.instanceCount = shells;

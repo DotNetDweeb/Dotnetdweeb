@@ -2,7 +2,7 @@
 // [id, name, where it is from, a line about it]. Sizes and places are in room.js.
 import { PRINTS } from './wall.js';
 export const PIECES = [
-  ['me_kaizoku', 'Me, cosplaying Luffy', 'My own photo and my own robe, turned into a painting', 'Straw hat on, arms crossed, very pleased with myself.'],
+  ['me_kaizoku', 'Me, cosplaying Luffy', 'A digital painting, from my own photo in my own robe', 'Straw hat on, arms crossed, very pleased with myself.', 'ASK'],
   ['batman', 'Batman', 'DC Comics', 'Mid-stride on his own logo. He gets the middle of the middle shelf.'],
   ['shield', "Captain America's shield", 'Marvel', 'The biggest thing on the wall. It has not come back yet, because I have not thrown it yet.'],
   ['ironspider', 'Iron Spider', 'Marvel', 'Brick-built, gold arms and all.'],
@@ -21,7 +21,6 @@ export const PIECES = [
   ['aomine', 'Daiki Aomine', "Kuroko's Basketball", 'Number 5. The only one who can beat him is him.'],
   ['pain', 'Pain', 'Naruto Shippuden', 'Red clouds, orange hair, standing on black rock.'],
   ['kaiju', 'Kaiju No. 8', 'Kaiju No. 8', 'Tallest on the shelf.'],
-  ['pikachu', 'Pikachu plush', 'Pokémon', 'One of the gang beside Chopper.'],
   ['vaporeon', 'Vaporeon', 'Pokémon', 'The one I would pick too.'],
   ['turtles', 'Leonardo, Raphael, Donatello and Michelangelo', 'Teenage Mutant Ninja Turtles', 'All four, always in a row.'],
   ['bat', 'The comic page bat', 'DC Comics', 'A bat cut out of old Batman comic pages.', 'ASK'],
@@ -29,7 +28,7 @@ export const PIECES = [
   ['truck', 'Ice cream truck', 'Kinder Joy', 'Next stop: the dinosaur.'],
   ['cage', 'Dinosaur in a cage', 'Miniso', 'It bites.'],
   ['own', 'Six figures of my own', 'made for this shelf', 'A radish knight, a fox with a sword, a mushroom wizard, a rock golem, a rusty robot and a deep sea diver. You will not find them in any show.'],
-  ['plushies', 'Seven soft toys', 'made for this room', 'A red panda, an owl, a yak, a whale, Captain Acorn, a small astronaut and a kid with an umbrella. All new, all made up.'],
+  ['plushies', 'Twelve soft toys', 'made for this room', 'A puppy, a crocodile, an octopus, a penguin, a bunny, a red panda, an owl, a yak, a whale, Captain Acorn, a small astronaut and a kid with an umbrella. All new, all made up.'],
   // games that do not exist: covers, titles and studios are all invented for this shelf
   ['g_scifi', 'Ninth Harbour', 'An invented game by Copper Comet', 'A ring station at the edge of the map. The last port before the dark.'],
   ['g_mountain', 'Last Light Ridge', 'An invented game by Yak & Lantern', 'One climber, one summit and not enough daylight.'],

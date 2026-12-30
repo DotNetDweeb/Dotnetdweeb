@@ -103,6 +103,9 @@
   <div id="screen"><canvas id="fuzz" width="96" height="54" aria-hidden="true"></canvas></div>
   <div id="remote"><button id="tv-prev" aria-label="Channel down">&#9664;</button><p><b id="tv-ch"></b><span id="tv-what" role="status"></span><a id="tv-by" target="_blank" rel="noopener"></a></p><button id="tv-next" aria-label="Channel up">&#9654;</button><button id="tv-more">Next video</button><button id="tv-off">Turn off</button></div>
 </div>
+<div id="pc" hidden role="application" aria-label="The PC"></div>
+<div id="cab" hidden><canvas id="cab-c" width="800" height="640" aria-label="Arcade game"></canvas><div id="cab-top"><button id="cab-out">Leave</button><button id="cab-mute">Sound on</button></div><p id="cab-how"></p>
+  <div id="cab-pad"><div><button data-k="l" aria-label="Left">&#9664;</button><button data-k="r" aria-label="Right">&#9654;</button></div><button class="a" data-k="a" id="cab-a">Fire</button></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
