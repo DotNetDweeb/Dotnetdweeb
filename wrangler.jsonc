@@ -9,9 +9,9 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/join/*"]
   },
-  // the scoreboard's database: Cloudflare makes it on the first deploy
-  "durable_objects": { "bindings": [{ "name": "SCORES", "class_name": "Scores" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Scores"] }]
+  // the scoreboard's database and the online rooms: Cloudflare makes them on the first deploy
+  "durable_objects": { "bindings": [{ "name": "SCORES", "class_name": "Scores" }, { "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Scores"] }, { "tag": "v2", "new_sqlite_classes": ["Room"] }]
 }

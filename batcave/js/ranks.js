@@ -3,7 +3,7 @@ import * as T from '../vendor/three.module.min.js';
 import { MAP } from './room.js';
 import { scores } from './scores.js';
 const W = 1536, H = 901, INK = '#3b2415', RED = '#8c1f1c', GOLD = '#b8842c', NUM = ['I', 'II', 'III', 'IV', 'V'], LEVEL = { easy: 'Easy', medium: 'Normal', hard: 'Hard' };
-const REALM = { snooker: 'The Kingdom of Snooker', pool: 'The Realm of Eight Ball', tennis: 'The Vale of Table Tennis' };
+const REALM = { snooker: 'The Kingdom of Snooker', pool: 'The Realm of Eight Ball', nine: 'The Realm of Nine Ball', ten: 'The Realm of Ten Ball', black: 'The Realm of Blackball', straight: 'The Realm of Straight Pool', tennis: 'The Vale of Table Tennis' };
 const PLACE = [[672, 292], [1262, 318], [1262, 640], [768, 690], [262, 640]]; // I to V: where each one stands
 const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 

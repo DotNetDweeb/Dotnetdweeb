@@ -10,7 +10,9 @@ It is plain HTML, CSS and JavaScript. There is no framework, nothing to install 
 
 ## What is new in v2
 
-- The batcave: a 3D room behind the cave, with snooker, pool, table tennis, darts and things to throw.
+- The batcave: a 3D room behind the cave, with snooker, six kinds of pool, table tennis, darts and things to throw.
+- Dweeb Cues, the snooker and pool game, plays like a full game: coin toss or lag for the break, match rules, cue controls with spin, television cameras, slow motion and replays. Pool is 8 ball, 9 ball, 10 ball, blackball, straight pool and speed pool. Snooker has five rule sets, from the official world rules to Typical Nepali, with fouls shown again and reshots. A referee makes the calls, and the batcave's four records play while you do.
+- Play a friend online: an invite link opens straight at the pool or snooker table. Others with the link watch and play the winner.
 - A scoreboard for snooker, pool and table tennis, on easy, normal and hard. The top 5 in each game go in the Hall of Fame.
 - A collection shelf with pieces from my own room, and a TV with childhood shows.
 - A shorter portfolio, new controls made for phones, and a view of the whole room.
@@ -59,6 +61,10 @@ GitHub Actions checks the code, links and pictures on each push. It reports prob
 
 Beating the computer in the batcave lets a visitor save a name and a score. The first deploy makes the database by itself. My own scores need a password: in Cloudflare, open the Worker, then Settings, Variables and Secrets, and add a secret called `ADMIN_PASSWORD` with at least 10 characters. It is never kept in this repository. To try it locally, put `ADMIN_PASSWORD=something-long` in a file called `.dev.vars`, which Git ignores.
 
+## Playing online
+
+Each invite link (`/join/CODE`) is a room in a Cloudflare Durable Object, made by `rooms.js`. Whoever shoots works the shot out and sends it together with the table as it will be afterwards, and everybody else plays the same shot. That only works if every browser gets exactly the same answer, so `physics.js` uses its own `sin`, `cos` and `len` instead of the ones in `Math`, which differ between browsers. Keep it that way. Rooms close a day after the last shot.
+
 ## What is where
 
 | File | What it does |
@@ -73,7 +79,10 @@ Beating the computer in the batcave lets a visitor save a name and a score. The 
 | `app.js` | Clicking, moving around and the PC |
 | `cave.js` | The cave at the end of the room and the way into it |
 | `batcave/` | The 3D room, a page of its own that loads only when somebody goes in |
+| `snooker/`, `pool/`, `table-tennis/` | The pages people find in a search. Each opens the batcave straight at that game. `node tools/play-pages.js` makes them from `batcave/index.html`, so run it after changing that file |
 | `worker.js` | The scoreboard's small server: saves scores in a Cloudflare Durable Object |
+| `rooms.js` | The online rooms: one Durable Object for each invite link, asleep between shots |
+| `batcave/js/online.js`, `match.js` | The page's side of an online game, and what both sides agree on |
 | `portfolio.html`, `credits.html`, `plain.css` | The text pages |
 | `wrangler.jsonc`, `.assetsignore`, `_headers` | Cloudflare settings, security and caching |
 | `tools/` | The page builder and the checks |

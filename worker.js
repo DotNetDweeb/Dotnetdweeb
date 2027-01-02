@@ -1,11 +1,13 @@
-// The scoreboard. Everything else on the site is a plain file; only /api/ comes here (see wrangler.jsonc).
+// The scoreboard, and the way into the online rooms (rooms.js). Everything else on the site is a plain file; only /api/ and /join/ come here (see wrangler.jsonc).
 // Scores live in one small database that Cloudflare makes by itself on the first deploy.
 // The owner's password is the secret ADMIN_PASSWORD, set in the Cloudflare dashboard. It is never in this folder.
 import { DurableObject } from 'cloudflare:workers';
 import { points, GAMES, LEVELS } from './batcave/js/points.js'; // worked out here from the result of the match, so a page can't just send a big number
+import { Room, CODE, newCode, invite, roomName } from './rooms.js';
+export { Room };
 
 const KING = 'KaizokuOu';
-const QUICKEST = { snooker: 60, pool: 40, tennis: 40 }; // no real match is over sooner than this many seconds
+const QUICKEST = { snooker: 60, pool: 40, nine: 25, ten: 40, black: 40, straight: 60, tennis: 40 }; // no real match is over sooner than this many seconds
 const YEAR = 31536000, enc = new TextEncoder();
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
@@ -66,7 +68,15 @@ export class Scores extends DurableObject {
   remove(id) { this.sql.exec('DELETE FROM scores WHERE id = ?', id); return this.board(); }
 }
 
+// an online room: GET api/room/CODE says what it is, GET api/room/CODE/live opens the line to it
+async function room(request, env, path) {
+  const [, code, live] = path.split('/'); if (!CODE.test(code)) return json({ error: 'Not found' }, 404); const it = env.ROOMS.get(env.ROOMS.idFromName(code));
+  if (live !== 'live') { const info = await it.info(); return info ? json(info) : json({ error: 'This game has ended.' }, 404); }
+  if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'Not allowed' }, 426); if (request.headers.get('Origin') !== new URL(request.url).origin) return json({ error: 'Not allowed' }, 403);
+  return it.fetch(request);
+}
 async function api(request, env, path) {
+  if (request.method === 'GET' && path.startsWith('room/')) return room(request, env, path);
   const db = env.SCORES.get(env.SCORES.idFromName('cave')), king = await isKing(request, env), who = request.headers.get('CF-Connecting-IP') || 'here';
   if (request.method === 'GET') return path === 'scores' ? json({ ...await db.board(), king }) : json({ error: 'Not found' }, 404);
   if (request.method !== 'POST') return json({ error: 'Not allowed' }, 405);
@@ -74,6 +84,7 @@ async function api(request, env, path) {
   const text = await request.text(); if (text.length > 2000) return json({ error: 'Too long' }, 413);
   let b; try { b = JSON.parse(text); } catch { return json({ error: 'Not readable' }, 400); } if (!b || typeof b !== 'object') return json({ error: 'Not readable' }, 400);
   if (path === 'start') { if (!GAMES.includes(b.game) || !LEVELS.includes(b.level)) return json({ error: 'No such game' }, 400); const id = await db.start(who, b.game, b.level); return id ? json({ id }) : json({ error: 'Slow down a little.' }, 429); }
+  if (path === 'room') { const [name, why] = roomName(b.name); if (!name) return json({ error: why }, 400); if (!await db.calm('r' + who, 30, 3600)) return json({ error: 'That is a lot of games. Try again in a while.' }, 429); const code = newCode(); return await env.ROOMS.get(env.ROOMS.idFromName(code)).make(code, b.o, name) ? json({ code }) : json({ error: 'Try again.' }, 503); }
   if (path === 'save') { const [name, why] = king ? [KING, ''] : cleanName(b.name); if (!name) return json({ error: why }, 400); const r = await db.save(who, String(b.id), name, king, b.result && typeof b.result === 'object' ? b.result : {}); return json({ ...r, name, king }, r.error ? 400 : 200); }
   if (path === 'king') {
     if (!strong(env)) return json({ error: 'No password is set in Cloudflare yet, or it is shorter than 10 characters.' }, 503);
@@ -88,7 +99,7 @@ async function api(request, env, path) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url); if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    const { pathname } = new URL(request.url); if (pathname.startsWith('/join/')) return invite(request, env, pathname.slice(6).replace(/\/$/, '').toUpperCase()); if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try { return await api(request, env, pathname.slice(5)); } catch (e) { console.error(e); return json({ error: 'The scribe dropped his ink. Try again.' }, 500); }
   }
 };

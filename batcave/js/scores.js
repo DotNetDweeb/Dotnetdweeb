@@ -6,7 +6,7 @@ const ask = async (path, body) => { const r = await fetch('/api/' + path, body ?
 
 export const scores = {
   ...blank(), online: false, ready: false, match: null, changed() {},
-  take(d) { this.top = d.top; this.levels = d.levels; if ('king' in d) this.king = d.king; this.changed(); return d; },
+  take(d) { const b = blank(); this.top = { ...b.top, ...d.top }; this.levels = { ...b.levels, ...d.levels }; if ('king' in d) this.king = d.king; this.changed(); return d; },
   async load() { try { this.take(await ask('scores')); this.online = true; } catch { if (!this.online) this.local(); } this.ready = true; this.changed(); },
   local() { const b = blank(), all = mine().sort((p, q) => q.points - p.points); for (const g of GAMES) { const L = all.filter(s => s.game === g), seen = new Set(); b.top[g] = L.filter(s => !seen.has(s.name.toLowerCase()) && seen.add(s.name.toLowerCase())).slice(0, 5); for (const l of LEVELS) b.levels[g][l] = L.filter(s => s.level === l).slice(0, 5); } this.take(b); },
   // a match against the computer begins: the server notes the time, so only real matches count

@@ -44,15 +44,22 @@ const SITE = {
     'Back end': ['C#', '.NET', 'ASP.NET Core', 'REST APIs', 'Microservices', 'Domain-driven design', 'ABP', 'MassTransit', 'EF Core', 'Dapper', 'VB.NET', 'Express'],
     'Data and cloud': ['MongoDB', 'MySQL', 'Redis', 'Azure', 'AWS', 'S3', 'CloudFront', 'Lambda', 'Terraform', 'GitHub Actions'],
   },
-  // shots: [{ src: 'shots/name.png', caption: '' }] shows up on the television. link can be left out.
+  // shots: [{ src: 'shots/name.png', caption: '' }] shows up on the television. link can be left out, and so can links: [['Name', 'address']].
   // A project with no pictures can have a slate instead: words for the TV, with a caption under it.
   projects: [
-    { name: 'Kaam Chalau', what: 'Everyday tools for Nepal in one place: calendar, date converter, salary tax, Nepali typing, Preeti to Unicode and land units. In English and Nepali. React and TypeScript, with no server. Coming soon.', shots: [
+    { name: 'Kaam Chalau', what: 'Everyday tools for Nepal in one place: Nepali calendar, date converter, salary tax, Nepali typing, Preeti to Unicode, gold prices, loan EMI, electricity bills and more. Free, in English and Nepali, and live now. Built with React and TypeScript on Cloudflare.', link: 'https://kaamchalau.com/',
+      links: [['Date converter', 'https://kaamchalau.com/nepali-date-converter'], ['Salary tax', 'https://kaamchalau.com/salary-tax-calculator'], ['Nepali typing', 'https://kaamchalau.com/nepali-typing'], ['Preeti to Unicode', 'https://kaamchalau.com/preeti-to-unicode'], ['Gold price', 'https://kaamchalau.com/gold-silver-price-nepal'], ['Land converter', 'https://kaamchalau.com/nepal-land-converter']], shots: [
       { src: 'shots/kaamchalau-calendar.webp', caption: 'Any day, with its holiday, tithi and sunrise' },
       { src: 'shots/kaamchalau-tax.webp', caption: 'Salary tax for 2083/84, worked out as you type' },
       { src: 'shots/kaamchalau-typing.webp', caption: 'Type in English letters, get Nepali' },
       { src: 'shots/kaamchalau-land.webp', caption: 'Ropani, aana, bigha and kattha, whichever you know' },
       { src: 'shots/kaamchalau-phone.webp', caption: 'Made for phones first' },
+    ] },
+    { name: 'Dweeb Cues', what: 'The 3D snooker and pool game I built for the batcave, with Claude engineering and Three.js. Play the computer, or send a friend a link for an online multiplayer game. Free in the browser, with no download and no account. The online rooms run on Cloudflare.',
+      links: [['Play snooker', 'snooker/index.html'], ['Play pool', 'pool/index.html']], shots: [
+      { src: 'shots/games-snooker.webp', caption: 'Online multiplayer snooker, two friends at one table' },
+      { src: 'shots/games-pool.webp', caption: '8 ball pool online with a friend' },
+      { src: 'shots/games-invite.webp', caption: 'Send the link, and the game starts when they join' },
     ] },
     { name: 'Willowbrook', what: 'A pixel-art town that runs itself. AI residents walk, drive, work and gossip, with 18 laws, a court, emergency crews and weather.', shots: [
       { src: 'shots/willowbrook-town.webp', caption: 'The middle of town' },

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!-- Made by tools/play-pages.js from batcave/index.html. Change it there. -->
+<html lang="en" class="direct" data-game="pool">
+<head>
+<meta charset="utf-8">
+<base href="../batcave/">
+<title>Dweeb Cues: 8 Ball Pool Online with Friends | dotnetdweeb</title>
+<meta name="description" content="Dweeb Cues is free 3D pool online: 8 ball, 9 ball and more. Send a link for a multiplayer game with friends, or play the computer. No download, no sign up.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://dotnetdweeb.com/pool/">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dotnetdweeb">
+<meta property="og:title" content="Dweeb Cues: 8 Ball Pool Online with Friends | dotnetdweeb">
+<meta property="og:description" content="Dweeb Cues is free 3D pool online: 8 ball, 9 ball and more. Send a link for a multiplayer game with friends, or play the computer. No download, no sign up.">
+<meta property="og:url" content="https://dotnetdweeb.com/pool/">
+<meta property="og:image" content="https://dotnetdweeb.com/pool/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0807">
+<link rel="stylesheet" href="lair.css">
+<link rel="stylesheet" href="cue.css">
+<link rel="stylesheet" href="net.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://dotnetdweeb.com/pool/#game","name":"Dweeb Cues: Pool","alternateName":["Dweeb Cues","Pool online","Online multiplayer pool","Pool online with friends","8 ball pool with friends","2 player pool","Billiards online","8 ball pool online","9 ball pool online","3D pool game"],"url":"https://dotnetdweeb.com/pool/","description":"Dweeb Cues is free 3D pool online: 8 ball, 9 ball and more. Send a link for a multiplayer game with friends, or play the computer. No download, no sign up.","image":"https://dotnetdweeb.com/pool/share.jpg","inLanguage":"en","genre":["Sports","Cue sports"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript and WebGL","playMode":["SinglePlayer","MultiPlayer"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"author":{"@type":"Person","@id":"https://dotnetdweeb.com/#prabesh","name":"Prabesh Basnet","url":"https://dotnetdweeb.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dotnetdweeb","item":"https://dotnetdweeb.com/"},{"@type":"ListItem","position":2,"name":"The batcave","item":"https://dotnetdweeb.com/batcave/"},{"@type":"ListItem","position":3,"name":"Pool","item":"https://dotnetdweeb.com/pool/"}]}]}</script>
+</head>
+<body>
+<canvas id="view" aria-label="3D man cave"></canvas>
+<div id="shade"></div>
+
+<div id="load"><main id="start-card">
+  <p id="brand">Dweeb Cues</p>
+  <h1>Play pool online with friends</h1>
+  <p>Free 3D pool and billiards in your browser. Send a friend a link for an online multiplayer game, or play the computer. Play starts 8 ball. Options has 9 ball and four more.</p>
+  <p id="load-say">Setting up the table</p><i><b id="bar"></b></i>
+  <div id="go-row"><button id="go" class="go">Play</button><button id="go-net">Invite a friend</button><button id="go-opt">Options</button></div>
+  <details><summary>How to play</summary><h2>How to play pool online</h2><ul><li>Drag to aim, or use the arrow keys. Tap a ball to face it.</li><li>Pull the slider down and let go. With a mouse you can hold the right button, pull back and push through.</li><li>Tap the white ball in the corner for spin, and raise the cue there to curve the shot.</li></ul><h2>Six pool games and their rules</h2><ul><li><b>8 ball pool:</b> clear your solids or stripes, then pot the 8.</li><li><b>9 ball pool:</b> hit the lowest ball first. Whoever pots the 9 wins.</li><li><b>10 ball:</b> like 9 ball, but you call every shot.</li><li><b>Blackball:</b> British pub pool with reds and yellows, then the black.</li><li><b>Straight pool:</b> any ball counts one point, first to the target.</li><li><b>Speed pool:</b> clear the table against the clock.</li></ul></details>
+  <details><summary>Questions</summary><h2>Is it free? Do I need to download anything?</h2><p>It is free, with no download, no account and no sign up. You play as a guest. It is a browser game, so it opens on a PC, a laptop, a tablet or a phone.</p><h2>Can I play pool against the computer?</h2><p>Yes, on easy, normal or hard. The computer can break as well: toss a coin, lag for it, or choose who starts.</p><h2>How do I play 8 ball pool online with friends?</h2><p>Press Invite a friend and send the link. They open it in their browser, type a name and your 2 player game starts in a private room. Others with the link can watch and play the winner. You can also share one device.</p><h2>Is this online multiplayer pool against strangers?</h2><p>No. Multiplayer is only for people who have your link, so you always know who you are playing.</p><h2>Is this billiards or pool?</h2><p>Both words are used for it. These are the games with six pockets and numbered balls. For the bigger table with reds and colours, play snooker.</p><h2>Can I practise alone?</h2><p>Yes. Pick Alone to play without an opponent and take shots back, or play speed pool and try to beat your own time.</p></details>
+  <nav aria-label="More"><a href="../snooker/index.html">Snooker online</a><a href="../table-tennis/index.html">Table tennis online</a><a href="index.html">Walk around the batcave</a></nav>
+</main></div>
+<noscript><style>#load i, #load-say { display: none; }</style></noscript>
+
+<div id="walk" hidden>
+  <a class="up" id="up" href="../index.html#cave" aria-label="Back to the desk"><svg viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1h1v1h1v1h1v1h1v1H6v3H3V5H1V4h1V3h1V2h1z"/></svg>Desk</a>
+  <div id="stick" aria-hidden="true"><b></b></div>
+  <button id="play" class="go" hidden>Play snooker</button>
+  <button id="swap" hidden>Switch table</button>
+  <p id="hint"></p>
+  <div id="tune" hidden role="status"><b id="tune-name"></b><button id="tune-next" aria-label="Next record">Next</button><button id="tune-off">Stop</button></div>
+</div>
+
+<div id="game" hidden>
+  <header><button id="leave" aria-label="Leave the table">&#10005;</button>
+    <div id="score"><span class="p" id="p0"><em></em><b></b></span><span id="on"><small>On</small><b></b></span><span class="p" id="p1"><b></b><em></em></span></div></header>
+  <p id="say" role="status"></p>
+</div>
+
+<div id="cue" hidden>
+  <i class="bar"></i><i class="bar low"></i>
+  <header>
+    <div id="q-score"><div class="pl" id="q-p0"><b></b><span></span><em hidden></em><strong></strong></div><div id="q-mid"><small></small><b></b></div><div class="pl r" id="q-p1"><strong></strong><em hidden></em><span></span><b></b></div></div>
+    <button id="q-set" aria-label="Menu"><svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h8v2H1zM1 4h8v2H1zM1 7h8v2H1z"/></svg></button>
+  </header>
+  <div id="q-strip" hidden></div>
+  <div id="q-banner" role="status"></div>
+  <b id="q-rec" hidden>Replay</b>
+  <div id="q-left"><button id="q-spin" class="face" aria-label="Where to hit the white"><i></i></button><b id="q-sn"></b></div>
+  <div id="q-tools"><button id="q-push" hidden aria-pressed="false">Push out</button></div>
+  <button id="q-cam" aria-label="Change the camera"><svg viewBox="0 0 12 9" width="24" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 2h2V1h3v1h5v6H1zm4 1v1H4v2h1v1h2V6h1V4H7V3z"/></svg><span>Cue</span></button>
+  <div id="q-power" role="slider" aria-label="Shot power: pull down and let go" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><b><span id="q-pn"></span></b></div>
+  <div id="q-fine"><button data-d="-1" aria-label="Aim a touch left">&#9664;</button><button data-d="1" aria-label="Aim a touch right">&#9654;</button></div>
+  <p id="q-hint" hidden></p>
+  <button id="q-place" class="main" hidden>Put it here</button>
+  <button id="q-skip" hidden>Skip</button>
+  <div id="q-ask" role="dialog" hidden></div>
+  <div id="q-card" hidden></div>
+  <div id="q-spinbox" hidden><div><h2>Where to hit the white</h2><div id="q-face" class="face"><i></i></div><label>Raise the cue to curve <span id="q-deg">0°</span><input type="range" id="q-raise" min="0" max="60" value="0"></label><p><button id="q-zero">Reset</button><button id="q-sok" class="main">Done</button></p></div></div>
+  <div id="q-panel" hidden role="dialog" aria-modal="true" aria-labelledby="q-st"><div><button id="q-shut" aria-label="Close">&#10005;</button><h2 id="q-st">Settings</h2><div id="q-rows"></div><dl id="q-how" hidden><dt>Aim</dt><dd>Drag, or use the arrow keys. Tap a ball to face it.</dd><dt>Shoot</dt><dd>Pull the slider down and let go. With a mouse you can also hold the right button, pull back and push through. Holding Space works too.</dd><dt>Spin and curve</dt><dd>Tap the white ball in the corner.</dd><dt>Camera</dt><dd>The camera button, or V. The wheel or a pinch moves closer.</dd><dt>Computer’s turn</dt><dd>Hold the picture or Space to speed it up.</dd></dl><div id="q-more"></div></div></div>
+</div>
+
+<p id="fps" hidden></p>
+
+<button id="skip" hidden>Skip</button>
+
+<div id="oche" hidden>
+  <header><button id="undarts" aria-label="Leave the darts">&#10005;</button><div id="tally"><span><small>Left</small><b id="left">301</b></span><span id="turn">3 darts</span></div></header>
+  <p id="call" role="status"></p>
+</div>
+
+<div id="mus" hidden><button type="button" id="mus-b" aria-label="Music" aria-expanded="false" aria-controls="mus-list"><svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 1h6v6H8V3H4v5H3zM1 7h3v2H1zM6 6h3v2H6z"/></svg></button>
+  <div id="mus-list" hidden role="group" aria-label="Music"><b id="mus-name" role="status"></b><div id="mus-four"></div><p><button type="button" id="mus-go">Stop</button><button type="button" id="mus-next">Next</button></p></div></div>
+<div id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div>
+  <header><h2 id="mt">Dweeb Cues</h2><button id="shut" aria-label="Close">&#10005;</button></header>
+  <div id="m-body">
+  <fieldset id="game_"><legend>Pick a game</legend><label><input type="radio" name="main" value="pool"><span><i data-b="p1 p8 p11"></i><b>Pool</b></span></label><label data-line="Pot a red, then a colour. Most points wins."><input type="radio" name="main" value="snooker" checked><span><i data-b="s1 s5 s7"></i><b>Snooker</b></span></label><label data-line="Against the computer, first to eleven."><input type="radio" name="main" value="tennis"><span><i data-b="t"></i><b>Table Tennis</b></span></label></fieldset>
+  <fieldset id="sub_"><legend>Pool game</legend><label data-line="Solids or stripes, then the 8."><input type="radio" name="game" value="eight" checked><span>8 Ball</span></label><label data-line="Lowest ball first. Pot the 9 to win."><input type="radio" name="game" value="nine"><span>9 Ball</span></label><label data-line="Lowest ball first, and you call every shot."><input type="radio" name="game" value="ten"><span>10 Ball</span></label><label data-line="Pub rules: reds or yellows, then the black."><input type="radio" name="game" value="black"><span>Blackball</span></label><label data-line="Any ball, one point each. First to the target."><input type="radio" name="game" value="straight"><span>Straight</span></label><label data-line="Clear the table as fast as you can."><input type="radio" name="game" value="speed"><span>Speed</span></label></fieldset>
+  <p id="m-line"></p>
+  <fieldset id="who"><legend>Who you play</legend><label><input type="radio" name="who" value="medium" checked><span><i data-i="pc"></i><b>Computer</b><small>Three levels</small></span></label><label><input type="radio" name="who" value="net"><span><i data-i="net"></i><b>Online</b><small>Invite a friend</small></span></label><label><input type="radio" name="who" value="two"><span><i data-i="two"></i><b>Same device</b><small>Take turns</small></span></label><label><input type="radio" name="who" value="solo"><span><i data-i="one"></i><b>Alone</b><small>Practice</small></span></label></fieldset>
+  <div id="m-opts">
+  <fieldset id="lev" class="step"><legend>Level</legend><label><input type="radio" name="lev" value="easy" checked><span>Easy</span></label><label><input type="radio" name="lev" value="medium"><span>Normal</span></label><label><input type="radio" name="lev" value="hard"><span>Hard</span></label></fieldset>
+  <fieldset id="need" class="step"><legend>Match</legend><label><input type="radio" name="need" value="1" checked><span>One frame</span></label><label><input type="radio" name="need" value="2"><span>Best of 3</span></label><label><input type="radio" name="need" value="3"><span>Best of 5</span></label></fieldset>
+  <fieldset id="len" class="step"><legend>Reds</legend><label><input type="radio" name="len" value="6" checked><span>6, quick</span></label><label><input type="radio" name="len" value="10"><span>10</span></label><label><input type="radio" name="len" value="15"><span>15, full</span></label></fieldset>
+  <fieldset id="tgt" class="step"><legend>First to</legend><label><input type="radio" name="tgt" value="15"><span>15 balls</span></label><label><input type="radio" name="tgt" value="30" checked><span>30 balls</span></label><label><input type="radio" name="tgt" value="50"><span>50 balls</span></label></fieldset>
+  <fieldset id="brk" class="step"><legend>Who breaks</legend><label><input type="radio" name="brk" value="toss" checked><span>Coin toss</span></label><label><input type="radio" name="brk" value="lag"><span>Lag for it</span></label><label><input type="radio" name="brk" value="me"><span>I do</span></label><label><input type="radio" name="brk" value="them"><span>They do</span></label></fieldset>
+  <fieldset id="rel" class="step"><legend>Rules</legend><label><input type="radio" name="rel" value="full" checked><span>Match rules</span></label><label><input type="radio" name="rel" value="easy"><span>Relaxed</span></label></fieldset>
+  <fieldset id="rul" class="step"><legend>Rules</legend><label><input type="radio" name="rul" value="world" checked><span>World rules</span></label><label><input type="radio" name="rul" value="nepali"><span>Typical Nepali</span></label><label><input type="radio" name="rul" value="pro"><span>Professional</span></label><label><input type="radio" name="rul" value="club"><span>Club</span></label><label><input type="radio" name="rul" value="easy"><span>Relaxed</span></label></fieldset>
+  </div>
+  <p id="m-rule"><span></span><button type="button" id="to-rules">Read the rules</button></p>
+  <p id="mp"></p>
+  </div>
+  <footer><button id="start">Play</button><button type="button" id="to-set">Settings</button><button type="button" id="to-ranks">Scoreboard</button></footer>
+</div></div>
+<div id="piece" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="p-name"><div>
+  <button id="p-shut" aria-label="Close">&#10005;</button>
+  <div id="p-pic"></div>
+  <div><h2 id="p-name"></h2><p id="p-from"></p></div><p id="p-line"></p><p id="p-by"></p>
+  <p class="real">Part of my original room in Kathmandu. Made from a photo of the real thing.</p>
+  <nav><button id="p-prev" aria-label="Previous piece">&#9664;</button><span id="p-n"></span><button id="p-next" aria-label="Next piece">&#9654;</button></nav>
+</div></div>
+<div id="ranks" class="sheet old" hidden role="dialog" aria-modal="true" aria-labelledby="r-t"><div>
+  <button id="r-shut" class="x" aria-label="Close">&#10005;</button>
+  <canvas id="r-art" width="200" height="48" aria-hidden="true"></canvas>
+  <h2 id="r-t">Hall of Fame</h2>
+  <p id="r-only">Only for offline games against the computer. Online games with friends and games on the same device do not count.</p>
+  <fieldset><legend>Game</legend><label><input type="radio" name="rm" value="pool"><span>Pool</span></label><label><input type="radio" name="rm" value="snooker" checked><span>Snooker</span></label><label><input type="radio" name="rm" value="tennis"><span>Table Tennis</span></label></fieldset>
+  <fieldset id="r-sub" class="many"><legend>Pool game</legend><label><input type="radio" name="rg" value="pool" checked><span>8 Ball</span></label><label><input type="radio" name="rg" value="nine"><span>9 Ball</span></label><label><input type="radio" name="rg" value="ten"><span>10 Ball</span></label><label><input type="radio" name="rg" value="black"><span>Blackball</span></label><label><input type="radio" name="rg" value="straight"><span>Straight</span></label></fieldset>
+  <fieldset><legend>Level</legend><label><input type="radio" name="rl" value="all" checked><span>All</span></label><label><input type="radio" name="rl" value="easy"><span>Easy</span></label><label><input type="radio" name="rl" value="medium"><span>Normal</span></label><label><input type="radio" name="rl" value="hard"><span>Hard</span></label></fieldset>
+  <ol id="r-list" class="five"></ol>
+  <p id="r-how"></p><p id="r-note" role="status"></p><p id="r-who" hidden></p>
+  <button type="button" id="r-in" hidden>I am KaizokuOu</button><button type="button" id="r-out" hidden>Sign out on this device</button>
+  <form id="r-gate" hidden><input type="text" name="username" value="KaizokuOu" autocomplete="username" hidden><label for="r-pass">Speak the password</label><input type="password" id="r-pass" autocomplete="current-password" maxlength="200" required><button class="go">Open the gate</button><p id="r-say" role="alert"></p></form>
+</div></div>
+<div id="won" class="sheet old" hidden role="dialog" aria-modal="true" aria-labelledby="w-t"><div>
+  <button id="w-shut" class="x" aria-label="Close">&#10005;</button>
+  <canvas id="w-art" width="200" height="48" aria-hidden="true"></canvas>
+  <h2 id="w-t">Victory!</h2><p id="w-line"></p>
+  <p class="worth"><b id="w-points"></b> points</p><p id="w-how"></p>
+  <form id="w-form"><label for="w-name">Sign the scroll</label><input type="text" id="w-name" autocomplete="nickname" maxlength="14" minlength="2" placeholder="Your name" required><button class="go" id="w-go">Save my score</button></form>
+  <p id="w-say" role="status"></p><ol id="w-list" class="five" hidden></ol><button type="button" id="w-all" hidden>See the scoreboard</button>
+</div></div>
+<div id="hi" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hi-t"><div>
+  <h2 id="hi-t">Welcome to my batcave</h2>
+  <p>Lots of games down here. Take on the computer at snooker, pool or table tennis, throw some darts, or catch your favourite childhood shows on the TV.</p>
+  <p><b>Make the Hall of Fame.</b> Beat the computer to get on the scoreboard. The top 5 in each game keep their name on the map table. Can you beat my score?</p>
+  <p>The figures on the shelves are from my own room.</p>
+  <p id="hi-how"></p>
+  <button class="go" id="hi-go">Let me in</button>
+</div></div>
+<div id="tv" hidden>
+  <div id="screen"><canvas id="fuzz" width="96" height="54" aria-hidden="true"></canvas></div>
+  <div id="remote"><button id="tv-prev" aria-label="Channel down">&#9664;</button><p><b id="tv-ch"></b><span id="tv-what" role="status"></span><a id="tv-by" target="_blank" rel="noopener"></a></p><button id="tv-next" aria-label="Channel up">&#9654;</button><button id="tv-more">Next video</button><button id="tv-off">Turn off</button></div>
+</div>
+<div id="pc" hidden role="application" aria-label="The PC"></div>
+<div id="cab" hidden><canvas id="cab-c" width="800" height="640" aria-label="Arcade game"></canvas><div id="cab-top"><button id="cab-out">Leave</button><button id="cab-mute">Sound on</button></div><p id="cab-how"></p>
+  <div id="cab-pad"><div><button data-k="l" aria-label="Left">&#9664;</button><button data-k="r" aria-label="Right">&#9654;</button></div><button class="a" data-k="a" id="cab-a">Fire</button></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

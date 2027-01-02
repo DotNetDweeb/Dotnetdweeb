@@ -1,12 +1,13 @@
-// Rebuilds portfolio.html, credits.html, sitemap.xml and the search details in index.html from content.js.
+// Rebuilds portfolio.html, credits.html, the three game pages, sitemap.xml and the search details in index.html from content.js.
 // Run it after editing content.js:  node tools/build-pages.js
 const fs = require('fs'), path = require('path'), D = path.join(__dirname, '..') + path.sep, S = new Function(fs.readFileSync(D + 'content.js', 'utf8') + '; return SITE;')();
 const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), U = 'https://dotnetdweeb.com', today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kathmandu' });
 // Leave a file alone when only the date would change, so rebuilding twice gives the same result.
+const play = require('./play-pages.js'); // /snooker/, /pool/ and /table-tennis/
 const undated = s => s.replace(/\r/g, '').replace(/(dateModified":"|<lastmod>)[\d-]+/g, '$1');
 const save = (name, text) => { const f = D + name, old = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; if (undated(old) !== undated(text)) { fs.writeFileSync(f, text); console.log('updated ' + name); } };
 const job = j => `    <li><h3>${e(j.role)}</h3><p class="at">${e(j.at)}${j.via ? `, through ${e(j.via)}` : ''}, ${e(j.when)}</p>${j.what ? `<p>${e(j.what)}</p>` : ''}</li>`;
-const work = p => { const s = (p.shots || [])[0]; return `    <li>${s ? `<img src="${s.src}" alt="${e(p.name)}: ${e(s.caption)}" width="546" height="364" loading="lazy">` : ''}<div><h3>${e(p.name)}</h3><p>${e(p.what)}</p>${/^Recreated/.test(s?.caption || '') ? '<p class="at">The picture is a recreated mockup with sample data.</p>' : ''}${p.link ? `<p><a href="${e(p.link)}">Open ${e(p.name)}</a></p>` : ''}</div></li>`; };
+const work = p => { const s = (p.shots || [])[0]; return `    <li>${s ? `<img src="${s.src}" alt="${e(p.name)}: ${e(s.caption)}" width="546" height="364" loading="lazy">` : ''}<div><h3>${e(p.name)}</h3><p>${e(p.what)}</p>${/^Recreated/.test(s?.caption || '') ? '<p class="at">The picture is a recreated mockup with sample data.</p>' : ''}${p.link ? `<p><a href="${e(p.link)}">Open ${e(p.name)}</a></p>` : ''}${p.links ? `<p>${p.links.map(([n, u]) => `<a href="${e(u)}">${e(n)}</a>`).join(' &middot; ')}</p>` : ''}</div></li>`; };
 const links = [['LinkedIn', S.linkedin], ['GitHub', S.github], ['Instagram', S.instagram], ['Facebook', S.facebook]].filter(l => l[1]);
 const title = 'Prabesh Basnet, .NET/AI Developer in Kathmandu, Nepal - dotnetdweeb', desc = 'Prabesh Basnet is a full stack .NET/AI developer in Kathmandu, Nepal. C#, ASP.NET Core, microservices, React and Azure. Experience, projects and contact.';
 const person = { '@type': 'Person', '@id': U + '/#prabesh', name: S.name, alternateName: S.handle, url: U + '/', image: U + '/shots/prabesh.webp', jobTitle: 'Full Stack .NET/AI Developer', description: desc, worksFor: { '@type': 'Organization', name: 'Virtual Champs Global' }, affiliation: { '@type': 'CollegeOrUniversity', name: 'Coventry University' }, alumniOf: { '@type': 'CollegeOrUniversity', name: 'Patan Multiple Campus' }, address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' }, knowsAbout: ['.NET', 'C#', 'ASP.NET Core', 'Microservices', 'REST APIs', 'React', 'Angular', 'Azure', 'AWS', 'AI engineering'], sameAs: links.map(l => l[1]) };
@@ -84,7 +85,7 @@ ${S.studies.map(job).join('\n')}
   <p class="links">${links.map(([n, u]) => `<a rel="me" href="${e(u)}">${n}</a>`).join(' ')}</p>
 </section>
 </main>
-<footer><p>Prabesh Basnet, also known as dotnetdweeb. <a href="index.html">Back to the desk</a>. <a href="credits.html">Credits</a></p></footer>
+<footer><p>Prabesh Basnet, also known as dotnetdweeb. <a href="index.html">Back to the desk</a>. <a href="credits.html">Credits</a>. Games: <a href="snooker/index.html">snooker online with friends</a>, <a href="pool/index.html">pool online with friends</a> and <a href="table-tennis/index.html">table tennis online</a>.</p></footer>
 </body>
 </html>
 `);
@@ -126,7 +127,7 @@ ${own.map(([g, L]) => `    <div><dt>${e(g)}</dt><dd>${L.map(([a, b]) => `<p><b>$
   <h2>Made for this site</h2>
   <p>The toys, plushies and pictures in the batcave are photos of my own collection, from my real room in Kathmandu. The characters belong to their owners: DC, Marvel, Eiichiro Oda and Shueisha (One Piece), Koyoharu Gotouge and Shueisha (Demon Slayer), Haruichi Furudate and Shueisha (Haikyu!!), Tadatoshi Fujimaki and Shueisha (Kuroko's Basketball), Tatsuki Fujimoto and Shueisha (Chainsaw Man), The Pokémon Company, Paramount (Teenage Mutant Ninja Turtles), Universal and Illumination (Minions), and Matt Furie (Pepe the Frog).</p>
   <p>The comic page bat, the framed Flash drawing and the small gold cup. Credits: ASK</p>
-  <p>The room, the desk, Chopper, the wind dancer and the music are original. The pixel font is <a href="departure-mono-LICENSE.txt">Departure Mono by Helena Zhang</a>, and the blackletter on the scoreboard is <a href="batcave/jacquard-24-LICENSE.txt">Jacquard 24 by the Soft Type Project</a>, both under the SIL Open Font License. The <a href="batcave/index.html">batcave</a> runs on <a href="batcave/vendor/three-LICENSE.txt">three.js</a>, under the MIT License. The cave rock texture is <a href="https://polyhaven.com/a/rock_face_03">rock_face_03 from Poly Haven</a> (CC0).</p>
+  <p>The room, the desk, Chopper, the wind dancer and the music are original. The pixel font is <a href="departure-mono-LICENSE.txt">Departure Mono by Helena Zhang</a>, and the blackletter on the scoreboard is <a href="batcave/jacquard-24-LICENSE.txt">Jacquard 24 by the Soft Type Project</a>, both under the SIL Open Font License. The referees' voices were made with <a href="https://github.com/hexgrad/kokoro">Kokoro</a>, a free speech model under the Apache 2.0 licence. The <a href="batcave/index.html">batcave</a> runs on <a href="batcave/vendor/three-LICENSE.txt">three.js</a>, under the MIT License. The cave rock texture is <a href="https://polyhaven.com/a/rock_face_03">rock_face_03 from Poly Haven</a> (CC0).</p>
 </section>
 <section>
   <h2>Pictures by other people in the batcave</h2>
@@ -145,4 +146,5 @@ ${own.map(([g, L]) => `    <div><dt>${e(g)}</dt><dd>${L.map(([a, b]) => `<p><b>$
 let h = fs.readFileSync(D + 'index.html', 'utf8');
 h = h.replace(/<script type="application\/ld\+json">.*?<\/script>/s, () => ld([{ ...site }, person]));
 save('index.html', h);
-save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/portfolio', '/credits', '/batcave/'].map(p => `  <url><loc>${U}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/portfolio', '/credits', '/batcave/', ...play.slugs.map(s => `/${s}/`)].map(p => `  <url><loc>${U}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+for (const s of play.make()) console.log(`updated ${s}/index.html`);

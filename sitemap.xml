@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dotnetdweeb.com/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://dotnetdweeb.com/portfolio</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://dotnetdweeb.com/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://dotnetdweeb.com/portfolio</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://dotnetdweeb.com/credits</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://dotnetdweeb.com/batcave/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://dotnetdweeb.com/batcave/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://dotnetdweeb.com/snooker/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://dotnetdweeb.com/pool/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://dotnetdweeb.com/table-tennis/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

@@ -1,4 +1,5 @@
 // Loads Chopper, my dog, and gives him his coat and wet eyes. The model is made by tools/dog in the drafts.
+import { STAGE } from './scene.js';
 import * as T from '../vendor/three.module.min.js';
 
 // Fur strands live in a small repeating block of space, so they never stretch or show seams.
@@ -30,7 +31,7 @@ function skin(kind, u, extra, soft) { // kind: base (skin under the fur), shell 
   const m = new T.MeshStandardMaterial({ roughness: kind === 'hard' ? .5 : .82, metalness: 0, ...extra });
   m.customProgramCacheKey = () => 'pet-' + kind + (soft ? 's' : '');
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u);
+    Object.assign(s.uniforms, u, STAGE); s.fragmentShader = s.fragmentShader.replace('#include <common>', 'uniform float uDim;\n#include <common>').replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb *= 1. - .72*uDim;\n#include <tonemapping_fragment>');
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aCol, aExt; attribute float aAo; varying vec3 vNo, vAt; varying vec4 vCol; varying vec3 vRest; varying vec4 vFur; uniform float uFur; uniform vec3 uWind;
       ${kind === 'shell' ? 'attribute float aShell;' : ''}`)

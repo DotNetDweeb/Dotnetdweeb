@@ -2,7 +2,8 @@
 import { scores } from './scores.js';
 import { TIMES } from './points.js';
 const $ = id => document.getElementById(id), NUM = ['I', 'II', 'III', 'IV', 'V'], LEVEL = { easy: 'Easy', medium: 'Normal', hard: 'Hard' }, GAME = { snooker: 'snooker', pool: 'pool', tennis: 'table tennis' }, KING = 'KaizokuOu';
-const HOW = { snooker: 'Your points, plus twice your best break.', pool: '60 for the win, 10 for each ball the computer left, 5 for each ball in your best run.', tennis: '60 for the win, 10 for each point you won by, plus your longest rally.' };
+const PAIRS = '60 for the win, 10 for each ball the computer left, 5 for each ball in your best run.', CLIMB = '60 for the win, 8 for each ball you sank, 5 for each ball in your best run.';
+const HOW = { nine: CLIMB, ten: CLIMB, black: PAIRS, straight: '40 for the win, plus your points and twice your best run.', snooker: 'Your points, plus twice your best break.', pool: PAIRS, tennis: '60 for the win, 10 for each point you won by, plus your longest rally.' };
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }, val = n => document.querySelector(`[name=${n}]:checked`).value;
 
 // a castle at night with runes that wake and fade, in big pixels
@@ -21,13 +22,13 @@ export function buildHall({ calm, sound, closed }) {
   const show = (id, on) => { $(id).hidden = !on; }, arts = [art($('r-art'), calm), art($('w-art'), calm)]; let won = null, back = null, busy = false;
   const row = (s, i, me) => { const li = make('li', undefined, s ? (s.king ? 'king' : '') + (me && s.id === me ? ' me' : '') : 'free'); li.append(make('i', NUM[i]), make('b', s ? s.name : 'Unclaimed')); if (s) { li.append(make('small', LEVEL[s.level]), make('strong', s.points)); if (scores.king && scores.online) { const x = make('button', 'Remove'); x.type = 'button'; x.setAttribute('aria-label', `Remove ${s.name}`); x.onclick = async () => { if (x.dataset.sure) { try { await scores.remove(s.id); } catch (e) { $('r-note').textContent = e.message; } } else { x.dataset.sure = 1; x.textContent = 'Sure?'; } }; li.append(x); } } return li; };
   const five = (L, me) => NUM.map((_, i) => row(L[i], i, me));
-  const draw = () => { if ($('ranks').hidden) return; const g = val('rg'), l = val('rl'), L = l === 'all' ? scores.top[g] : scores.levels[g][l]; $('r-list').replaceChildren(...five(L));
+  const draw = () => { if ($('ranks').hidden) return; const g = val('rm') === 'pool' ? val('rg') : val('rm'), l = val('rl'), L = l === 'all' ? scores.top[g] : scores.levels[g][l]; $('r-list').replaceChildren(...five(L)); show('r-sub', val('rm') === 'pool');
     $('r-how').textContent = HOW[g] + (l === 'all' ? ' Normal counts one and a half times, hard counts double.' : l === 'medium' ? ' Then one and a half times that.' : l === 'hard' ? ' Then doubled.' : ''); $('r-note').textContent = scores.online ? 'Only the name you type and your score are saved.' : 'These scores are kept on this device only. The shared scoreboard opens on dotnetdweeb.com.';
     $('r-who').textContent = scores.king ? `Signed in as ${KING}. Your wins on this device count as yours.` : ''; show('r-who', scores.king); show('r-in', scores.online && !scores.king && $('r-gate').hidden); show('r-out', scores.king); if (scores.king) show('r-gate', false); };
   const old = scores.changed.bind(scores); scores.changed = () => { old(); draw(); };
-  const open = (game, level = 'all', then) => { back = then ?? null; document.querySelector(`[name=rg][value=${game}]`).checked = true; document.querySelector(`[name=rl][value=${level}]`).checked = true; show('r-gate', false); show('ranks', true); draw(); arts[0].run(); $('r-shut').focus({ preventScroll: true }); scores.load(); };
+  const open = (game, level = 'all', then) => { back = then ?? null; { const main = game === 'snooker' || game === 'tennis' ? game : 'pool'; document.querySelector(`[name=rm][value=${main}]`).checked = true; if (main === 'pool') document.querySelector(`[name=rg][value=${game}]`).checked = true; } document.querySelector(`[name=rl][value=${level}]`).checked = true; show('r-gate', false); show('ranks', true); draw(); arts[0].run(); $('r-shut').focus({ preventScroll: true }); scores.load(); };
   const shut = () => { if ($('ranks').hidden) return; show('ranks', false); arts[0].rest(); $('r-pass').value = ''; const b = back; back = null; (b ?? closed)?.(); };
-  $('r-shut').onclick = shut; $('ranks').onclick = e => { if (e.target === $('ranks')) shut(); }; for (const q of document.querySelectorAll('[name=rg],[name=rl]')) q.onchange = draw;
+  $('r-shut').onclick = shut; $('ranks').onclick = e => { if (e.target === $('ranks')) shut(); }; for (const q of document.querySelectorAll('[name=rm],[name=rg],[name=rl]')) q.onchange = draw;
   $('r-in').onclick = () => { show('r-gate', true); show('r-in', false); $('r-say').textContent = ''; $('r-pass').focus(); }; $('r-out').onclick = () => scores.leave().catch(() => {});
   $('r-gate').onsubmit = async e => { e.preventDefault(); if (busy) return; busy = true; $('r-say').textContent = ''; try { await scores.king_($('r-pass').value); sound('cheer'); } catch (x) { $('r-say').textContent = x.told ? x.message : 'No answer from the gate. Try again.'; } $('r-pass').value = ''; busy = false; };
 
